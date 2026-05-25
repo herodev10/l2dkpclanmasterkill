@@ -1,0 +1,3140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clan MasterKiLL — DKP</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --gold:#c9922a;--gold-light:#f0c060;--gold-dark:#7a5510;
+  --crimson:#9b1c1c;--crimson-light:#d94040;
+  --bg-dark:#0a0908;--bg-panel:#12100e;--bg-card:#1a1713;--bg-hover:#211e1a;
+  --border:rgba(201,146,42,0.25);--border-bright:rgba(201,146,42,0.55);
+  --text:#e8dcc8;--text-muted:#8a7a64;--text-dim:#5a4e3e;
+  --green:#3a8c4e;--green-light:#5dc97a;
+  --blue:#2a5c8c;--blue-light:#5a9cd9;
+  --purple:#6a3a8c;--purple-light:#a97dd9;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg-dark);color:var(--text);font-family:'Crimson Pro',Georgia,serif;font-size:16px;min-height:100vh;
+  background-image:radial-gradient(ellipse 80% 40% at 50% 0%,rgba(201,146,42,0.06) 0%,transparent 60%),
+  radial-gradient(ellipse 60% 30% at 50% 100%,rgba(155,28,28,0.08) 0%,transparent 60%);}
+
+/* ── HEADER ── */
+.header{text-align:center;padding:2rem 1rem 1.5rem;border-bottom:1px solid var(--border);}
+.header::after{content:'';display:block;width:200px;height:1px;background:linear-gradient(to right,transparent,var(--gold),transparent);margin:1.5rem auto 0;}
+.header-badge{font-family:'Cinzel',serif;font-size:11px;letter-spacing:4px;color:var(--gold);text-transform:uppercase;margin-bottom:.5rem;opacity:.8;}
+.header h1{font-family:'Cinzel',serif;font-size:clamp(1.6rem,4vw,3rem);font-weight:900;color:var(--gold-light);text-shadow:0 0 40px rgba(201,146,42,0.4);letter-spacing:2px;}
+.header-sub{font-size:1rem;color:var(--text-muted);margin-top:.4rem;font-style:italic;}
+
+/* ── LAYOUT ── */
+.container{max-width:1300px;margin:0 auto;padding:0 1rem;}
+.tabs-bar{display:flex;border-bottom:1px solid var(--border);overflow-x:auto;padding:0 .5rem;}
+.tab-btn{font-family:'Cinzel',serif;font-size:11px;letter-spacing:1.5px;color:var(--text-muted);background:none;border:none;border-bottom:2px solid transparent;padding:.9rem 1.1rem;cursor:pointer;white-space:nowrap;transition:all .2s;text-transform:uppercase;}
+.tab-btn:hover{color:var(--gold-light);}
+.tab-btn.active{color:var(--gold-light);border-bottom-color:var(--gold);}
+.tab-content{display:none;padding:1.5rem 1rem;}
+.tab-content.active{display:block;}
+
+/* ── STATS ── */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:1.5rem;}
+.stat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:6px;padding:.9rem;text-align:center;position:relative;overflow:hidden;}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(to right,transparent,var(--gold),transparent);opacity:.6;}
+.stat-label{font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--text-muted);text-transform:uppercase;margin-bottom:.4rem;}
+.stat-value{font-size:1.7rem;font-weight:600;color:var(--gold-light);line-height:1;}
+.stat-value.green{color:var(--green-light);} .stat-value.red{color:var(--crimson-light);}
+
+/* ── SECTION ── */
+.section-title{font-family:'Cinzel',serif;font-size:13px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;margin-bottom:1rem;display:flex;align-items:center;gap:12px;}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto;border-radius:8px;border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;font-size:14px;}
+thead tr{background:var(--bg-card);border-bottom:1px solid var(--border-bright);}
+thead th{font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;padding:.8rem 1rem;text-align:left;white-space:nowrap;}
+tbody tr{border-bottom:1px solid rgba(201,146,42,0.08);transition:background .15s;}
+tbody tr:hover{background:var(--bg-hover);}
+tbody tr:last-child{border-bottom:none;}
+td{padding:.75rem 1rem;vertical-align:middle;}
+
+/* ── BADGES ── */
+.rank-badge{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-family:'Cinzel',serif;font-size:11px;font-weight:700;}
+.rank-1{background:rgba(201,146,42,0.25);color:var(--gold-light);border:1px solid var(--gold);}
+.rank-2{background:rgba(180,180,180,0.15);color:#c0c0c0;border:1px solid #c0c0c0;}
+.rank-3{background:rgba(180,100,40,0.15);color:#cd7f32;border:1px solid #cd7f32;}
+.rank-n{background:rgba(90,78,62,0.3);color:var(--text-muted);border:1px solid var(--border);}
+.class-badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:3px;font-family:'Cinzel',serif;}
+.cls-tank{background:rgba(42,92,140,0.25);color:var(--blue-light);border:1px solid rgba(90,156,217,0.3);}
+.cls-healer{background:rgba(58,140,78,0.2);color:var(--green-light);border:1px solid rgba(93,201,122,0.3);}
+.cls-dps{background:rgba(155,28,28,0.25);color:#e07070;border:1px solid rgba(217,64,64,0.3);}
+.cls-mage{background:rgba(106,58,140,0.25);color:var(--purple-light);border:1px solid rgba(169,125,217,0.3);}
+.cls-support{background:rgba(140,100,20,0.25);color:#d4a840;border:1px solid rgba(201,146,42,0.3);}
+.cls-overlord{background:rgba(80,30,120,0.3);color:#c89aff;border:1px solid rgba(180,120,240,0.35);}
+.cls-archer{background:rgba(30,110,70,0.25);color:#7ce0a8;border:1px solid rgba(120,220,170,0.3);}
+.cls-warlord{background:rgba(170,60,20,0.28);color:#ffae7a;border:1px solid rgba(255,150,90,0.35);}
+.cls-melee{background:rgba(120,80,30,0.28);color:#e8b070;border:1px solid rgba(220,160,90,0.35);}
+.dkp-val{font-weight:600;color:var(--gold-light);}
+.dkp-spent{color:var(--text-muted);}
+
+/* ── GRADE BADGES ── */
+.grade-badge{display:inline-block;font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;padding:2px 8px;border-radius:3px;font-weight:700;}
+.grade-S{background:rgba(201,146,42,0.2);color:var(--gold-light);border:1px solid rgba(201,146,42,0.5);}
+.grade-A{background:rgba(217,64,64,0.15);color:#e07070;border:1px solid rgba(217,64,64,0.4);}
+.grade-B{background:rgba(90,156,217,0.15);color:var(--blue-light);border:1px solid rgba(90,156,217,0.4);}
+.grade-C{background:rgba(120,120,120,0.2);color:#aaa;border:1px solid rgba(150,150,150,0.3);}
+
+/* ── ITEM CARDS ── */
+.items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;}
+.item-card{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:1rem 1.2rem;position:relative;overflow:hidden;transition:border-color .2s;}
+.item-card:hover{border-color:var(--border-bright);}
+.item-card.legendary{border-color:rgba(201,146,42,0.5);}
+.item-card.legendary::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at top,rgba(201,146,42,0.05) 0%,transparent 60%);pointer-events:none;}
+.item-card.epic{border-color:rgba(169,125,217,0.5);}
+.item-card.epic::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at top,rgba(106,58,140,0.07) 0%,transparent 60%);pointer-events:none;}
+.item-header{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;}
+.item-icon{width:42px;height:42px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;background:rgba(201,146,42,0.1);border:1px solid var(--border);}
+.item-name{font-family:'Cinzel',serif;font-size:12px;font-weight:600;color:var(--gold-light);line-height:1.3;}
+.item-type{font-size:11px;color:var(--text-muted);margin-top:2px;}
+.item-rarity{display:inline-block;font-family:'Cinzel',serif;font-size:9px;letter-spacing:1.5px;padding:2px 6px;border-radius:2px;text-transform:uppercase;}
+.rarity-legendary{background:rgba(201,146,42,0.15);color:var(--gold);border:1px solid rgba(201,146,42,0.3);}
+.rarity-epic{background:rgba(106,58,140,0.2);color:var(--purple-light);border:1px solid rgba(169,125,217,0.3);}
+.rarity-rare{background:rgba(42,92,140,0.2);color:var(--blue-light);border:1px solid rgba(90,156,217,0.3);}
+.item-divider{border:none;border-top:1px solid var(--border);margin:8px 0;}
+.item-cost-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;}
+.item-cost-label{font-size:12px;color:var(--text-muted);}
+.item-cost-val{font-family:'Cinzel',serif;font-size:14px;color:var(--gold-light);font-weight:600;}
+.boss-tag{font-size:11px;color:var(--crimson-light);}
+.item-btn{display:block;width:100%;margin-top:7px;padding:7px;font-family:'Cinzel',serif;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;border-radius:4px;cursor:pointer;transition:all .2s;}
+.bid-item-btn{background:rgba(201,146,42,0.1);color:var(--gold);border:1px solid var(--border-bright);}
+.bid-item-btn:hover{background:rgba(201,146,42,0.2);color:var(--gold-light);}
+.bid-item-btn.in-auction{background:rgba(58,140,78,0.15);color:var(--green-light);border-color:rgba(93,201,122,0.4);}
+.remove-item-btn{background:rgba(155,28,28,0.1);color:var(--crimson-light);border:1px solid rgba(217,64,64,0.3);}
+.remove-item-btn:hover{background:rgba(155,28,28,0.2);}
+
+/* ── LEILÃO MULTI ── */
+.auctions-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1rem;margin-bottom:2rem;}
+.auction-card{background:var(--bg-card);border:1px solid var(--border-bright);border-radius:8px;padding:1.2rem;position:relative;}
+.auction-card::before{content:'⚔ LEILÃO ATIVO';position:absolute;top:-9px;left:16px;background:var(--bg-dark);padding:0 8px;font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--gold);}
+.ac-name{font-family:'Cinzel',serif;font-size:14px;color:var(--gold-light);font-weight:600;margin-bottom:4px;}
+.ac-meta{font-size:12px;color:var(--text-muted);margin-bottom:10px;}
+.ac-bid-row{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:8px;}
+.ac-bid-val{font-family:'Cinzel',serif;font-size:1.4rem;color:var(--gold-light);font-weight:700;}
+.ac-bid-label{font-size:11px;color:var(--text-muted);}
+.ac-leader{font-size:12px;color:var(--text-muted);}
+.ac-leader span{color:var(--green-light);font-weight:600;}
+.ac-timer{font-family:'Cinzel',serif;font-size:1.2rem;color:var(--crimson-light);text-align:right;}
+.ac-timer-label{font-size:9px;letter-spacing:1px;color:var(--text-muted);text-align:right;}
+.ac-bids-mini{max-height:80px;overflow-y:auto;margin:8px 0;border-top:1px solid var(--border);padding-top:6px;list-style:none;}
+.ac-bid-entry{display:flex;justify-content:space-between;font-size:12px;padding:2px 0;border-bottom:1px solid rgba(201,146,42,0.06);}
+.ac-actions{display:flex;gap:6px;margin-top:10px;}
+
+/* ── BOSS SCHEDULE ── */
+.boss-list{display:flex;flex-direction:column;gap:8px;}
+.boss-card{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:1rem 1.2rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;transition:border-color .2s;}
+.boss-card:hover{border-color:var(--border-bright);}
+.boss-card.epic-boss{border-color:rgba(201,146,42,0.45);background:linear-gradient(90deg,rgba(201,146,42,0.04),transparent);}
+.boss-icon{font-size:1.8rem;min-width:42px;text-align:center;}
+.boss-info{flex:1;min-width:140px;}
+.boss-name{font-family:'Cinzel',serif;font-size:.95rem;font-weight:700;color:var(--gold-light);}
+.boss-type-tag{display:inline-block;font-family:'Cinzel',serif;font-size:9px;letter-spacing:1.5px;padding:2px 7px;border-radius:2px;margin-top:3px;}
+.tag-epic{background:rgba(201,146,42,0.15);color:var(--gold);border:1px solid rgba(201,146,42,0.3);}
+.tag-raid{background:rgba(155,28,28,0.15);color:var(--crimson-light);border:1px solid rgba(217,64,64,0.3);}
+.boss-note{font-size:12px;color:var(--text-muted);margin-top:3px;}
+.boss-dt{text-align:center;min-width:120px;}
+.boss-dt-date{font-family:'Cinzel',serif;font-size:12px;color:var(--text);}
+.boss-dt-time{font-family:'Cinzel',serif;font-size:1.2rem;color:var(--gold-light);}
+.boss-countdown{font-family:'Cinzel',serif;font-size:11px;padding:4px 10px;border-radius:4px;background:rgba(155,28,28,0.15);color:var(--crimson-light);border:1px solid rgba(217,64,64,0.2);white-space:nowrap;}
+.boss-countdown.soon{background:rgba(201,146,42,0.2);color:var(--gold-light);border-color:rgba(201,146,42,0.4);}
+.boss-countdown.past{background:rgba(60,50,40,0.3);color:var(--text-dim);border-color:var(--border);}
+.boss-actions{display:flex;gap:6px;}
+
+/* ── HISTORY ── */
+.hist-type{display:inline-block;font-family:'Cinzel',serif;font-size:8px;letter-spacing:1px;padding:2px 6px;border-radius:2px;}
+.hist-earn{background:rgba(58,140,78,0.2);color:var(--green-light);border:1px solid rgba(93,201,122,0.3);}
+.hist-spend{background:rgba(155,28,28,0.2);color:var(--crimson-light);border:1px solid rgba(217,64,64,0.3);}
+
+/* ── FORMS ── */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:1rem;}
+.form-group label{display:block;font-family:'Cinzel',serif;font-size:9px;letter-spacing:1.5px;color:var(--text-muted);text-transform:uppercase;margin-bottom:5px;}
+.form-group input,.form-group select{width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:4px;padding:8px 11px;color:var(--text);font-family:'Crimson Pro',serif;font-size:15px;outline:none;transition:border-color .2s;}
+.form-group input:focus,.form-group select:focus{border-color:var(--gold);}
+.form-group select option{background:#1a1713;}
+.action-btn{background:rgba(201,146,42,0.12);border:1px solid var(--border-bright);color:var(--gold-light);font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:9px 18px;border-radius:4px;cursor:pointer;transition:all .2s;}
+.action-btn:hover{background:rgba(201,146,42,0.22);}
+.action-btn.danger{background:rgba(155,28,28,0.12);border-color:rgba(217,64,64,0.4);color:var(--crimson-light);}
+.action-btn.danger:hover{background:rgba(155,28,28,0.22);}
+.top-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:1.2rem;}
+.search-input{flex:1;min-width:180px;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:4px;padding:8px 12px;color:var(--text);font-family:'Crimson Pro',serif;font-size:15px;outline:none;}
+.search-input:focus{border-color:var(--gold);}
+.pill-select{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:4px;padding:8px 11px;color:var(--text);font-family:'Cinzel',serif;font-size:10px;cursor:pointer;outline:none;}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:100;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--bg-panel);border:1px solid var(--border-bright);border-radius:10px;padding:1.8rem;max-width:520px;width:92%;max-height:85vh;overflow-y:auto;position:relative;}
+.modal-title{font-family:'Cinzel',serif;font-size:1.1rem;color:var(--gold-light);margin-bottom:1.3rem;}
+.modal-close{position:absolute;top:.9rem;right:.9rem;background:none;border:none;color:var(--text-muted);font-size:1.2rem;cursor:pointer;}
+.modal-close:hover{color:var(--text);}
+
+/* ── LOGIN ── */
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:2rem 1rem;}
+.login-box{background:var(--bg-panel);border:1px solid var(--border-bright);border-radius:12px;padding:2.2rem 1.8rem;width:100%;max-width:390px;text-align:center;position:relative;overflow:hidden;}
+.login-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(to right,transparent,var(--gold),transparent);}
+.login-emblem{font-size:2.8rem;display:block;margin-bottom:.4rem;}
+.login-title{font-family:'Cinzel',serif;font-size:1.3rem;font-weight:700;color:var(--gold-light);}
+.login-sub{font-size:13px;color:var(--text-muted);margin-bottom:1.8rem;font-style:italic;}
+.login-tabs{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:1.3rem;}
+.login-tab{flex:1;padding:8px;font-family:'Cinzel',serif;font-size:10px;letter-spacing:1.5px;background:none;border:none;color:var(--text-muted);cursor:pointer;transition:all .2s;}
+.login-tab.active{background:rgba(201,146,42,0.15);color:var(--gold-light);}
+.login-field{margin-bottom:.9rem;text-align:left;}
+.login-field label{display:block;font-family:'Cinzel',serif;font-size:9px;letter-spacing:1.5px;color:var(--text-muted);text-transform:uppercase;margin-bottom:5px;}
+.login-field input{width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:5px;padding:10px 13px;color:var(--text);font-family:'Crimson Pro',serif;font-size:16px;outline:none;transition:border-color .2s;}
+.login-field input:focus{border-color:var(--gold);}
+.login-btn{width:100%;margin-top:.4rem;padding:11px;font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;background:linear-gradient(135deg,rgba(201,146,42,0.3),rgba(201,146,42,0.15));border:1px solid var(--gold);color:var(--gold-light);border-radius:5px;cursor:pointer;transition:all .2s;}
+.login-btn:hover{background:rgba(201,146,42,0.38);}
+.login-error{margin-top:.6rem;font-size:13px;color:var(--crimson-light);min-height:18px;}
+
+/* ── USER BAR ── */
+.user-bar{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:.55rem 1.2rem;border-bottom:1px solid var(--border);background:var(--bg-panel);}
+.user-bar-name{font-family:'Cinzel',serif;font-size:11px;letter-spacing:1px;color:var(--gold);}
+.user-bar-role{font-size:9px;padding:2px 8px;border-radius:3px;font-family:'Cinzel',serif;letter-spacing:1px;}
+.role-admin{background:rgba(155,28,28,0.25);color:var(--crimson-light);border:1px solid rgba(217,64,64,0.3);}
+.role-member{background:rgba(42,92,140,0.2);color:var(--blue-light);border:1px solid rgba(90,156,217,0.3);}
+.logout-btn{background:none;border:1px solid var(--border);color:var(--text-muted);font-family:'Cinzel',serif;font-size:9px;letter-spacing:1px;padding:3px 9px;border-radius:3px;cursor:pointer;transition:all .2s;}
+.logout-btn:hover{border-color:var(--crimson-light);color:var(--crimson-light);}
+#app{display:none;}
+#register-screen{display:none;}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--bg-card);border:1px solid var(--gold);border-radius:6px;padding:.8rem 1.4rem;font-family:'Cinzel',serif;font-size:11px;letter-spacing:1px;color:var(--gold-light);opacity:0;transform:translateY(8px);transition:all .3s;z-index:300;pointer-events:none;}
+.toast.show{opacity:1;transform:translateY(0);}
+.empty-state{text-align:center;padding:2.5rem;color:var(--text-muted);font-style:italic;}
+
+/* ── ADMIN ITEM LIST ── */
+.admin-item-row{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bg-hover);border-radius:5px;border:1px solid var(--border);flex-wrap:wrap;}
+.admin-item-row:hover{border-color:var(--border-bright);}
+
+@media(max-width:600px){
+  .auction-card,.boss-card{flex-direction:column;align-items:flex-start;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ LOGIN ═══ -->
+<div id="login-screen">
+  <div class="login-box">
+    <span class="login-emblem">⚔</span>
+    <div class="login-title">Clan MasterKiLL</div>
+    <div class="login-sub">Dragon Knight Points — Lineage II</div>
+    <div class="login-tabs">
+      <button class="login-tab active" id="lt-member" onclick="setLoginTab('member')">👤 Membro</button>
+      <button class="login-tab" id="lt-admin" onclick="setLoginTab('admin')">🔴 Admin</button>
+    </div>
+    <div class="login-field"><label>Usuário</label><input id="login-user" type="text" placeholder="Seu usuário" autocomplete="username"/></div>
+    <div class="login-field"><label>Senha</label><input id="login-pass" type="password" placeholder="Sua senha" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+    <button class="login-btn" onclick="doLogin()">⚔ Entrar</button>
+    <div class="login-error" id="login-error"></div>
+    <div id="register-link-wrap" style="margin-top:1.2rem;padding-top:1rem;border-top:1px solid var(--border)">
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:.6rem">Ainda não tem uma conta?</div>
+      <button class="login-btn" style="background:rgba(42,92,140,0.2);border-color:rgba(90,156,217,0.5);color:var(--blue-light)" onclick="showRegister()">✦ Criar Conta de Membro</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CADASTRO ═══ -->
+<div id="register-screen" style="display:none;align-items:center;justify-content:center;min-height:100vh;padding:2rem 1rem;">
+  <div class="login-box" style="max-width:480px">
+    <span class="login-emblem">✦</span>
+    <div class="login-title">Criar Conta</div>
+    <div class="login-sub">Preencha os dados para entrar no clã</div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left;margin-bottom:1rem">
+      <div class="login-field" style="margin-bottom:0">
+        <label>Usuário</label>
+        <input id="reg-user" type="text" placeholder="Nome de login"/>
+      </div>
+      <div class="login-field" style="margin-bottom:0">
+        <label>Senha</label>
+        <input id="reg-pass" type="password" placeholder="Mínimo 4 caracteres"/>
+      </div>
+      <div class="login-field" style="margin-bottom:0">
+        <label>Confirmar Senha</label>
+        <input id="reg-pass2" type="password" placeholder="Repita a senha"/>
+      </div>
+      <div class="login-field" style="margin-bottom:0">
+        <label>Nome do Personagem</label>
+        <input id="reg-char" type="text" placeholder="Ex: DragonSlayer"/>
+      </div>
+      <div class="login-field" style="margin-bottom:0">
+        <label>Classe</label>
+        <select id="reg-class" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:5px;padding:10px 13px;color:var(--text);font-family:'Crimson Pro',serif;font-size:15px;outline:none;">
+          <option value="Tank">🛡 Tank</option>
+          <option value="Healer">✚ Healer</option>
+          <option value="DPS">⚔ DPS</option>
+          <option value="Mage">🔮 Mage</option>
+          <option value="Support">🎵 Support</option>
+        
+          <option value="OverLord">👑 OverLord</option>
+          <option value="Archer">🏹 Archer</option>
+          <option value="WarLord">⚒ WarLord</option>
+          <option value="Melee">🗡 Melee</option>
+        </select>
+      </div>
+      <div class="login-field" style="margin-bottom:0">
+        <label>Discord (opcional)</label>
+        <input id="reg-discord" type="text" placeholder="Ex: nome#1234"/>
+      </div>
+      <div class="login-field" style="margin-bottom:0;grid-column:1/-1">
+        <label>CP que você joga</label>
+        <select id="reg-cp" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:5px;padding:10px 13px;color:var(--text);font-family:'Crimson Pro',serif;font-size:15px;outline:none;">
+          <option value="">— Selecione seu CP —</option>
+        </select>
+        <div style="font-size:11px;color:var(--text-dim);margin-top:4px">Se seu CP não aparecer, peça ao Admin para criar.</div>
+      </div>
+    </div>
+
+    <div style="background:rgba(42,92,140,0.1);border:1px solid rgba(90,156,217,0.25);border-radius:6px;padding:.8rem;margin-bottom:1rem;font-size:12px;color:var(--text-muted);text-align:left">
+      ℹ️ Seu cadastro precisa ser <strong style="color:var(--gold)">aprovado pelo Admin</strong> antes de você conseguir entrar. Você receberá acesso assim que o líder aprovar.
+    </div>
+
+    <button class="login-btn" onclick="doRegister()">✦ Enviar Cadastro</button>
+    <div class="login-error" id="reg-error" style="margin-top:.6rem"></div>
+    <button onclick="showLogin()" style="margin-top:1rem;background:none;border:none;color:var(--text-muted);font-size:13px;cursor:pointer;text-decoration:underline">← Voltar para o Login</button>
+  </div>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div id="app">
+  <div class="user-bar">
+    <span id="ub-name" class="user-bar-name"></span>
+    <span id="ub-role" class="user-bar-role"></span>
+    <button class="logout-btn" onclick="doLogout()">Sair</button>
+  </div>
+
+  <div class="header">
+    <div class="header-badge">⚔ Clan MasterKiLL ⚔</div>
+    <h1>Dragon Knight Points</h1>
+    <p class="header-sub">Lineage II — Sistema Oficial de DKP</p>
+  </div>
+
+  <div class="container">
+    <div class="tabs-bar" id="tabs-bar">
+      <button class="tab-btn active" data-tab="ranking" onclick="switchTab('ranking')">🏆 Ranking</button>
+      <button class="tab-btn" data-tab="leilao" onclick="switchTab('leilao')">⚔ Leilão</button>
+      <button class="tab-btn" data-tab="itens" onclick="switchTab('itens')">💎 Itens</button>
+      <button class="tab-btn" data-tab="historico" onclick="switchTab('historico')">📜 Histórico</button>
+      <button class="tab-btn" data-tab="bosses" onclick="switchTab('bosses')">☠ Agenda de Boss</button>
+      <button class="tab-btn" data-tab="admin" onclick="switchTab('admin')" id="tab-btn-admin" style="display:none">⚙ Admin</button>
+    </div>
+
+    <!-- RANKING -->
+    <div id="tab-ranking" class="tab-content active">
+      <div class="stats-row" id="stats-row"></div>
+      <div class="section-title">Classificação do Clã</div>
+      <div class="top-controls">
+        <input class="search-input" id="search-player" placeholder="Buscar personagem..." oninput="renderRanking()">
+        <select class="pill-select" id="filter-class" onchange="renderRanking()">
+          <option value="">Todas as Classes</option>
+          <option>Tank</option><option>Healer</option><option>DPS</option><option>Mage</option><option>Support</option><option>OverLord</option><option>Archer</option><option>WarLord</option><option>Melee</option>
+        </select>
+        <select class="pill-select" id="filter-cp" onchange="renderRanking()">
+          <option value="">Todos os CPs</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Personagem</th><th>Classe</th><th>CP</th><th>DKP Atual</th><th>DKP Gasto</th><th>Total Ganho</th><th>Raids</th><th>Ações</th></tr></thead>
+          <tbody id="ranking-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- LEILÃO -->
+    <div id="tab-leilao" class="tab-content">
+      <div class="section-title">Leilões Ativos</div>
+      <div class="auctions-grid" id="auctions-grid"></div>
+      <div class="section-title">Histórico de Leilões</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Item</th><th>Grau</th><th>Vencedor</th><th>DKP</th><th>Boss</th><th>Data/Hora</th></tr></thead>
+          <tbody id="leilao-history-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ITENS -->
+    <div id="tab-itens" class="tab-content">
+      <div class="top-controls">
+        <div class="section-title" style="margin-bottom:0;flex:1">Catálogo de Itens</div>
+        <select class="pill-select" id="filter-grade" onchange="renderItems()">
+          <option value="">Todos os Graus</option>
+          <option value="S">⭐ Grau S</option><option value="A">🔶 Grau A</option>
+          <option value="B">🔷 Grau B</option><option value="C">⬜ Grau C</option>
+        </select>
+        <select class="pill-select" id="filter-rarity" onchange="renderItems()">
+          <option value="">Todas as Raridades</option>
+          <option value="legendary">🌟 Lendário</option><option value="epic">💜 Épico</option><option value="rare">🔵 Raro</option>
+        </select>
+      </div>
+      <div class="items-grid" id="items-grid"></div>
+    </div>
+
+    <!-- HISTÓRICO -->
+    <div id="tab-historico" class="tab-content">
+      <div class="section-title">🏆 Histórico de Leilões Ganhos</div>
+      <div class="table-wrap" style="margin-bottom:1.5rem">
+        <table>
+          <thead><tr><th>Item</th><th>Grau</th><th>Vencedor</th><th>DKP Gasto</th><th>Boss</th><th>Data & Hora</th></tr></thead>
+          <tbody id="hist-leilao-tbody"></tbody>
+        </table>
+      </div>
+      <div class="section-title">📜 Histórico de DKP</div>
+      <div class="top-controls">
+        <select class="pill-select" id="hist-player-filter" onchange="renderHistorico()">
+          <option value="">Todos os Jogadores</option>
+        </select>
+        <select class="pill-select" id="hist-type-filter" onchange="renderHistorico()">
+          <option value="">Todos os Tipos</option>
+          <option value="earn">Ganhos</option><option value="spend">Gastos</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tipo</th><th>Personagem</th><th>Descrição</th><th>Feito por</th><th>Pontos</th><th>Data & Hora</th></tr></thead>
+          <tbody id="historico-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- BOSS SCHEDULE -->
+    <div id="tab-bosses" class="tab-content">
+      <div id="admin-boss-confirmations" style="display:none;margin-bottom:1.5rem"></div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-label">Total Bosses</div><div class="stat-value" id="bs-total">0</div></div>
+        <div class="stat-card"><div class="stat-label">Epic Bosses</div><div class="stat-value" style="color:var(--gold-light)" id="bs-epic">0</div></div>
+        <div class="stat-card"><div class="stat-label">Raid Bosses</div><div class="stat-value red" id="bs-raid">0</div></div>
+        <div class="stat-card"><div class="stat-label">Próximo Boss</div><div class="stat-value green" id="bs-next" style="font-size:.9rem;line-height:1.2">—</div></div>
+      </div>
+      <div class="top-controls">
+        <div class="section-title" style="margin-bottom:0;flex:1">Agenda de Bosses</div>
+        <select class="pill-select" id="boss-filter-type" onchange="renderBosses()">
+          <option value="">Todos</option><option value="epic">🌟 Epic Boss</option><option value="raid">☠ Raid Boss</option>
+        </select>
+      </div>
+      <div class="boss-list" id="boss-list"></div>
+    </div>
+
+    <!-- ADMIN -->
+    <div id="tab-admin" class="tab-content">
+      <div class="section-title">➕ Adicionar Membro & Criar Login</div>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:1rem">Crie o personagem no ranking e o login de acesso ao site para o membro de uma só vez.</p>
+      <div class="form-grid">
+        <div class="form-group"><label>Nome do Personagem</label><input id="a-name" placeholder="Ex: DragonSlayer"/></div>
+        <div class="form-group"><label>Classe</label>
+          <select id="a-class"><option>Tank</option><option>Healer</option><option>DPS</option><option>Mage</option><option>Support</option><option>OverLord</option><option>Archer</option><option>WarLord</option><option>Melee</option></select>
+        </div>
+        <div class="form-group"><label>DKP Inicial</label><input id="a-dkp" type="number" value="0"/></div>
+        <div class="form-group"><label>Usuário de Login</label><input id="a-user" placeholder="Ex: dragonslayer"/></div>
+        <div class="form-group"><label>Senha de Acesso</label><input id="a-pass" type="text" placeholder="Mínimo 4 caracteres"/></div>
+        <div class="form-group"><label>Discord (opcional)</label><input id="a-discord" placeholder="Ex: nome#1234"/></div>
+        <div class="form-group"><label>CP do Player</label>
+          <select id="a-cp"><option value="">— Sem CP —</option></select>
+        </div>
+      </div>
+      <div style="background:rgba(42,92,140,0.08);border:1px solid rgba(90,156,217,0.2);border-radius:6px;padding:.8rem 1rem;margin-bottom:1rem;font-size:12px;color:var(--text-muted)">
+        💡 Se preencher <strong style="color:var(--text)">Usuário</strong> e <strong style="color:var(--text)">Senha</strong>, o membro já poderá fazer login com essas credenciais. Caso deixe em branco, apenas o personagem será adicionado ao ranking.
+      </div>
+      <button class="action-btn" onclick="addPlayer()">+ Adicionar Membro</button>
+
+      <div class="section-title" style="margin-top:2rem" data-admin-only>👥 Gerenciar Logins de Membros</div>
+      <div id="admin-member-logins" data-admin-only style="display:flex;flex-direction:column;gap:6px;margin-bottom:1rem"></div>
+
+      <div class="section-title" style="margin-top:2rem">⚔ Distribuir DKP de Raid</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Boss Derrotado</label>
+          <select id="r-boss"><option>Baium</option><option>Antharas</option><option>Valakas</option><option>Queen Ant</option><option>Core</option><option>Orfen</option><option>Zaken</option><option>Sailren</option></select>
+        </div>
+        <div class="form-group"><label>DKP por Participante</label><input id="r-dkp" type="number" value="10"/></div>
+      </div>
+      <div style="margin-bottom:1rem">
+        <label style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:1.5px;color:var(--text-muted);text-transform:uppercase;display:block;margin-bottom:8px">Participantes</label>
+        <div id="r-players" style="display:flex;flex-wrap:wrap;gap:8px;padding:1rem;background:var(--bg-card);border:1px solid var(--border);border-radius:6px;min-height:56px;"></div>
+      </div>
+      <button class="action-btn" onclick="registerRaid()">☠ Distribuir DKP</button>
+
+      <div data-admin-only>
+      <div class="section-title" style="margin-top:2rem">💎 Adicionar Item ao Catálogo</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Nome do Item</label><input id="ni-name" placeholder="Ex: Dark Crystal Robe"/></div>
+        <div class="form-group"><label>Tipo</label>
+          <select id="ni-type"><option value="Armadura">Armadura</option><option value="Arma">Arma</option><option value="Joia">Joia</option><option value="Talismã">Talismã</option><option value="Acessório">Acessório</option></select>
+        </div>
+        <div class="form-group"><label>Grau</label>
+          <select id="ni-grade"><option value="S">⭐ Grau S</option><option value="A">🔶 Grau A</option><option value="B">🔷 Grau B</option><option value="C">⬜ Grau C</option></select>
+        </div>
+        <div class="form-group"><label>Boss de Origem</label>
+          <select id="ni-boss"><option>Baium</option><option>Antharas</option><option>Valakas</option><option>Queen Ant</option><option>Core</option><option>Orfen</option><option>Zaken</option><option>Sailren</option><option>Outro</option></select>
+        </div>
+        <div class="form-group"><label>Raridade</label>
+          <select id="ni-rarity"><option value="legendary">🌟 Lendário</option><option value="epic">💜 Épico</option><option value="rare">🔵 Raro</option></select>
+        </div>
+        <div class="form-group"><label>Custo DKP</label><input id="ni-cost" type="number" value="100"/></div>
+      </div>
+      <button class="action-btn" onclick="addItem()">➕ Adicionar Item</button>
+
+      <div class="section-title" style="margin-top:1.5rem">📦 Itens no Catálogo</div>
+      <div id="admin-items-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:2rem;"></div>
+
+      <div class="section-title" style="margin-top:1rem">⚔ Abrir Leilão de Item</div>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:1rem">Você pode adicionar vários itens ao leilão simultâneo. Cada item terá seu próprio timer e lances.</p>
+      <div class="form-grid">
+        <div class="form-group"><label>Item</label><select id="auc-item"></select></div>
+        <div class="form-group"><label>Lance Mínimo (DKP)</label><input id="auc-min" type="number" value="50"/></div>
+        <div class="form-group"><label>Duração (minutos)</label><input id="auc-time" type="number" value="5"/></div>
+      </div>
+      <button class="action-btn" onclick="startAuction()">⚔ Adicionar ao Leilão</button>
+      <div id="auc-queue" style="margin-top:1rem;display:flex;flex-direction:column;gap:6px;"></div>
+
+      <div class="section-title" style="margin-top:2rem">☠ Adicionar Boss à Agenda</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Nome do Boss</label><input id="nb-name" placeholder="Ex: Antharas"/></div>
+        <div class="form-group"><label>Tipo</label>
+          <select id="nb-type"><option value="epic">🌟 Epic Boss</option><option value="raid">☠ Raid Boss</option></select>
+        </div>
+        <div class="form-group"><label>Ícone (emoji)</label><input id="nb-icon" placeholder="🐉" maxlength="4"/></div>
+        <div class="form-group"><label>Data</label><input id="nb-date" type="date"/></div>
+        <div class="form-group"><label>Horário</label><input id="nb-time" type="time"/></div>
+        <div class="form-group"><label>DKP do Boss</label><input id="nb-dkp" type="number" value="10" min="0"/></div>
+        <div class="form-group"><label>Observação</label><input id="nb-note" placeholder="Ex: Respawn fixo"/></div>
+      </div>
+      <button class="action-btn" onclick="addBoss()">☠ Adicionar à Agenda</button>
+      </div><!-- /admin-only items/leilao/boss -->
+
+
+      <div class="section-title" style="margin-top:2rem" data-admin-only>🏰 Clans & CPs</div>
+      <div data-admin-only style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+        <div>
+          <label style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:1.5px;color:var(--text-muted);text-transform:uppercase;display:block;margin-bottom:6px">Adicionar Clan</label>
+          <div style="display:flex;gap:6px">
+            <input id="new-clan-name" placeholder="Nome do Clan" style="flex:1;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:5px;padding:8px 10px;color:var(--text);font-size:14px"/>
+            <button class="action-btn" style="padding:6px 12px;font-size:11px" onclick="addClan()">+ Clan</button>
+          </div>
+          <div id="clans-list" style="display:flex;flex-direction:column;gap:4px;margin-top:8px"></div>
+        </div>
+        <div>
+          <label style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:1.5px;color:var(--text-muted);text-transform:uppercase;display:block;margin-bottom:6px">Adicionar CP</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <select id="new-cp-clan" style="flex:1;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:5px;padding:8px 10px;color:var(--text);font-size:13px"></select>
+            <input id="new-cp-name" placeholder="Nome do CP" style="flex:1;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:5px;padding:8px 10px;color:var(--text);font-size:14px"/>
+            <button class="action-btn" style="padding:6px 12px;font-size:11px" onclick="addCp()">+ CP</button>
+          </div>
+          <div id="cps-list" style="display:flex;flex-direction:column;gap:4px;margin-top:8px"></div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:2rem" data-admin-only>🔴 Zona de Perigo</div>
+      <button class="action-btn danger" data-admin-only onclick="resetAllData()">🗑 Apagar Todos os Dados</button>
+
+      <div class="section-title" style="margin-top:2rem" data-admin-only>👥 Cadastros Pendentes de Aprovação</div>
+      <div id="pending-members-list" data-admin-only style="display:flex;flex-direction:column;gap:6px;margin-bottom:1rem"></div>
+
+      <div class="section-title" data-admin-only>✅ Membros Cadastrados</div>
+      <div id="approved-members-list" data-admin-only style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+  </div><!-- /container -->
+</div><!-- /app -->
+
+<!-- MODAL: Alerta de Boss -->
+<div class="modal-overlay" id="boss-alert-modal" style="z-index:500">
+  <div class="modal" style="max-width:420px;text-align:center;border-color:rgba(201,146,42,0.7)">
+    <div id="boss-alert-icon" style="font-size:4rem;margin-bottom:.5rem">☠</div>
+    <div style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:3px;color:var(--gold);margin-bottom:.3rem">⚠ ALERTA DE BOSS</div>
+    <div id="boss-alert-name" style="font-family:'Cinzel',serif;font-size:1.5rem;color:var(--gold-light);font-weight:700;margin-bottom:.3rem"></div>
+    <div id="boss-alert-time" style="font-size:13px;color:var(--text-muted);margin-bottom:.5rem"></div>
+    <div id="boss-alert-dkp" style="font-family:'Cinzel',serif;font-size:1.1rem;color:var(--green-light);margin-bottom:1.2rem"></div>
+    <div style="font-size:14px;color:var(--text-muted);margin-bottom:1.5rem">Você vai participar deste boss?</div>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="action-btn" style="flex:1;background:rgba(58,140,78,0.2);border-color:rgba(93,201,122,0.5);color:var(--green-light);font-size:12px" onclick="acceptBossAlert()">✔ Vou Participar</button>
+      <button class="action-btn danger" style="flex:1;font-size:12px" onclick="dismissBossAlert()">✕ Não Vou</button>
+    </div>
+  </div>
+</div>
+
+<!-- FIXED: Notificação flutuante de boss -->
+<div id="boss-notif" style="display:none;position:fixed;top:1rem;right:1rem;z-index:400;background:var(--bg-card);border:2px solid var(--gold);border-radius:10px;padding:1rem 1.2rem;max-width:300px;box-shadow:0 0 30px rgba(201,146,42,0.3)">
+  <div style="display:flex;align-items:center;gap:10px">
+    <div id="boss-notif-icon" style="font-size:2rem">☠</div>
+    <div>
+      <div style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:var(--gold)">BOSS CHEGANDO!</div>
+      <div id="boss-notif-name" style="font-family:'Cinzel',serif;font-size:14px;color:var(--gold-light);font-weight:700"></div>
+      <div id="boss-notif-mins" style="font-size:12px;color:var(--crimson-light)"></div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:10px">
+    <button class="action-btn" style="flex:1;font-size:9px;padding:5px;background:rgba(58,140,78,0.2);border-color:rgba(93,201,122,0.5);color:var(--green-light)" onclick="acceptBossAlertFromNotif()">✔ Confirmar</button>
+    <button class="action-btn danger" style="flex:1;font-size:9px;padding:5px" onclick="dismissBossNotif()">✕ Fechar</button>
+  </div>
+</div>
+<div class="modal-overlay" id="bid-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeBidModal()">✕</button>
+    <div class="modal-title" id="bid-modal-title">Dar Lance</div>
+    <div style="margin-bottom:1rem;padding:10px;background:var(--bg-hover);border-radius:6px;border:1px solid var(--border)">
+      <div id="bid-modal-item-info" style="font-size:13px;color:var(--text-muted)"></div>
+      <div style="margin-top:6px;font-size:12px;color:var(--text-muted)">Lance atual: <span id="bid-modal-cur" style="color:var(--gold-light);font-family:'Cinzel',serif;font-size:14px"></span> DKP</div>
+      <div style="font-size:12px;color:var(--text-muted)">Líder: <span id="bid-modal-leader" style="color:var(--green-light)"></span></div>
+    </div>
+    <!-- Admin: seleciona qualquer jogador -->
+    <div id="bid-player-sel-wrap" class="form-group" style="margin-bottom:1rem">
+      <label>Personagem</label>
+      <select id="bid-player-sel"></select>
+    </div>
+    <!-- Membro: vê somente seu personagem -->
+    <div id="bid-my-player-info" style="margin-bottom:1rem;display:none"></div>
+    <div class="form-group" style="margin-bottom:1rem">
+      <label>Valor do Lance (DKP)</label>
+      <input id="bid-value-input" type="number"/>
+    </div>
+    <button class="action-btn" onclick="submitBid()" style="width:100%">⚔ Confirmar Lance</button>
+  </div>
+</div>
+
+<!-- MODAL: Editar Boss -->
+<div class="modal-overlay" id="boss-edit-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('boss-edit-modal').classList.remove('open')">✕</button>
+    <div class="modal-title">✏ Editar Boss</div>
+    <input type="hidden" id="edit-boss-id"/>
+    <div class="form-grid" style="margin-bottom:1rem">
+      <div class="form-group"><label>Nome</label><input id="edit-boss-name"/></div>
+      <div class="form-group"><label>Tipo</label>
+        <select id="edit-boss-type"><option value="epic">🌟 Epic Boss</option><option value="raid">☠ Raid Boss</option></select>
+      </div>
+      <div class="form-group"><label>Ícone</label><input id="edit-boss-icon" maxlength="4"/></div>
+      <div class="form-group"><label>Data</label><input id="edit-boss-date" type="date"/></div>
+      <div class="form-group"><label>Horário</label><input id="edit-boss-time" type="time"/></div>
+      <div class="form-group"><label>DKP do Boss</label><input id="edit-boss-dkp" type="number" min="0"/></div>
+      <div class="form-group"><label>Observação</label><input id="edit-boss-note"/></div>
+    </div>
+    <button class="action-btn" onclick="saveBossEdit()" style="width:100%">✔ Salvar Alterações</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- MODAL: Participar do Boss (código + foto) -->
+<div class="modal-overlay" id="participate-modal">
+  <div class="modal" style="max-width:460px">
+    <button class="modal-close" onclick="document.getElementById('participate-modal').classList.remove('open')">✕</button>
+    <div id="part-boss-icon" style="font-size:3rem;text-align:center;margin-bottom:.3rem">☠</div>
+    <div class="modal-title" id="part-boss-name" style="text-align:center">Participar do Boss</div>
+    <div id="part-boss-dkp" style="text-align:center;font-family:'Cinzel',serif;font-size:13px;color:var(--green-light);margin-bottom:1.2rem"></div>
+
+    <div class="form-group" style="margin-bottom:1rem">
+      <label>Código de Participação</label>
+      <input id="part-code-input" placeholder="Digite o código gerado pelo Admin" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:4px;padding:9px 12px;color:var(--text);font-family:'Cinzon Pro',serif;font-size:16px;outline:none;letter-spacing:4px;text-align:center;text-transform:uppercase"/>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Peça o código para o Admin antes do boss nascer</div>
+    </div>
+
+    <div class="form-group" style="margin-bottom:1rem">
+      <label>Foto / Print do Boss</label>
+      <div id="photo-drop-zone" style="border:2px dashed var(--border);border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;transition:border-color .2s;position:relative"
+        onclick="document.getElementById('part-photo-input').click()"
+        ondragover="event.preventDefault();this.style.borderColor='var(--gold)'"
+        ondragleave="this.style.borderColor='var(--border)'"
+        ondrop="handlePhotoDrop(event)">
+        <input type="file" id="part-photo-input" accept="image/*" style="display:none" onchange="handlePhotoSelect(event)"/>
+        <div id="photo-preview-wrap">
+          <div style="font-size:2rem;margin-bottom:.4rem">📷</div>
+          <div style="font-family:'Cinzel',serif;font-size:11px;color:var(--text-muted)">Clique ou arraste a foto/print aqui</div>
+          <div style="font-size:11px;color:var(--text-dim);margin-top:3px">JPG, PNG — máx 3MB</div>
+        </div>
+        <img id="photo-preview-img" style="display:none;max-width:100%;max-height:180px;border-radius:6px;margin-top:.5rem"/>
+      </div>
+    </div>
+
+    <button class="action-btn" onclick="submitParticipation()" style="width:100%;background:rgba(58,140,78,0.2);border-color:rgba(93,201,122,0.4);color:var(--green-light)">
+      ✔ Confirmar Participação
+    </button>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════
+   CONSTANTES E CREDENCIAIS
+══════════════════════════════════ */
+const CLASSES = {Tank:'tank',Healer:'healer',DPS:'dps',Mage:'mage',Support:'support',OverLord:'overlord',Archer:'archer',WarLord:'warlord',Melee:'melee'};
+const CLASS_EMOJI = {Tank:'🛡',Healer:'✚',DPS:'⚔',Mage:'🔮',Support:'🎵',OverLord:'👑',Archer:'🏹',WarLord:'⚒',Melee:'🗡'};
+const ICON_MAP = {Arma:'⚔',Armadura:'🛡',Joia:'💍',Talismã:'🔮',Acessório:'📿'};
+const GRADE_ORDER = {S:0,A:1,B:2,C:3,'':4};
+
+/* ══════════════════════════════════
+   SQL SCHEMA COMPLETO — Cole no Supabase SQL Editor
+   (Database > SQL Editor > New Query)
+══════════════════════════════════
+
+-- ═══════════════════════════════════
+-- TABELAS PRINCIPAIS
+-- ═══════════════════════════════════
+
+CREATE TABLE IF NOT EXISTS clans (
+  name TEXT PRIMARY KEY
+);
+
+CREATE TABLE IF NOT EXISTS cps (
+  name TEXT PRIMARY KEY,
+  clan TEXT REFERENCES clans(name) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS players (
+  id     BIGINT PRIMARY KEY,
+  name   TEXT NOT NULL,
+  cls    TEXT NOT NULL DEFAULT 'DPS',
+  dkp    INTEGER NOT NULL DEFAULT 0,
+  spent  INTEGER NOT NULL DEFAULT 0,
+  raids  INTEGER NOT NULL DEFAULT 0,
+  cp     TEXT REFERENCES cps(name) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS members (
+  id          BIGINT PRIMARY KEY,
+  user_name   TEXT UNIQUE NOT NULL,
+  pass_hash   TEXT NOT NULL,
+  char_name   TEXT NOT NULL,
+  player_id   BIGINT REFERENCES players(id) ON DELETE SET NULL,
+  status      TEXT NOT NULL DEFAULT 'pending',
+  clan        TEXT REFERENCES clans(name) ON DELETE SET NULL,
+  role        TEXT NOT NULL DEFAULT 'member',
+  mod_cp      TEXT REFERENCES cps(name) ON DELETE SET NULL,
+  discord     TEXT DEFAULT '',
+  cls         TEXT DEFAULT 'DPS',
+  created_at  TIMESTAMPTZ DEFAULT now(),
+  approved_at TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS items (
+  id          BIGINT PRIMARY KEY,
+  name        TEXT NOT NULL,
+  type        TEXT NOT NULL DEFAULT 'Joia',
+  boss        TEXT NOT NULL DEFAULT '',
+  rarity      TEXT NOT NULL DEFAULT 'rare',
+  grade       TEXT DEFAULT '',
+  cost        INTEGER NOT NULL DEFAULT 100,
+  icon        TEXT DEFAULT '💎',
+  in_auction  BOOLEAN DEFAULT false,
+  created_at  TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS bosses (
+  id          BIGINT PRIMARY KEY,
+  name        TEXT NOT NULL,
+  type        TEXT NOT NULL DEFAULT 'raid',
+  icon        TEXT DEFAULT '☠',
+  boss_date   DATE,
+  boss_time   TIME,
+  dkp         INTEGER DEFAULT 0,
+  note        TEXT DEFAULT '',
+  code        TEXT DEFAULT '',
+  created_at  TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS boss_responses (
+  boss_id      BIGINT REFERENCES bosses(id) ON DELETE CASCADE,
+  player_id    BIGINT REFERENCES players(id) ON DELETE CASCADE,
+  player_name  TEXT NOT NULL DEFAULT '',
+  photo_url    TEXT,
+  confirmed    BOOLEAN DEFAULT false,
+  confirmed_at TIMESTAMPTZ,
+  created_at   TIMESTAMPTZ DEFAULT now(),
+  PRIMARY KEY (boss_id, player_id)
+);
+
+CREATE TABLE IF NOT EXISTS auctions (
+  id          BIGINT PRIMARY KEY,
+  item_id     BIGINT REFERENCES items(id) ON DELETE RESTRICT,
+  min_bid     INTEGER DEFAULT 50,
+  ends_at     TIMESTAMPTZ NOT NULL,
+  closed      BOOLEAN DEFAULT false,
+  winner_id   BIGINT REFERENCES players(id) ON DELETE SET NULL,
+  winner_name TEXT DEFAULT '',
+  final_bid   INTEGER DEFAULT 0,
+  created_at  TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS bids (
+  id          BIGSERIAL PRIMARY KEY,
+  auction_id  BIGINT REFERENCES auctions(id) ON DELETE CASCADE,
+  player_id   BIGINT REFERENCES players(id) ON DELETE CASCADE,
+  value       INTEGER NOT NULL,
+  created_at  TIMESTAMPTZ DEFAULT now()
+);
+-- Permite upsert por jogador sem restringir quantos jogadores podem dar lance
+CREATE UNIQUE INDEX IF NOT EXISTS uq_bid_player_auction ON bids (auction_id, player_id);
+
+CREATE TABLE IF NOT EXISTS auction_history (
+  id          BIGSERIAL PRIMARY KEY,
+  auction_id  BIGINT,
+  item_id     BIGINT REFERENCES items(id) ON DELETE SET NULL,
+  item_name   TEXT NOT NULL,
+  item_type   TEXT DEFAULT '',
+  item_grade  TEXT DEFAULT '',
+  item_boss   TEXT DEFAULT '',
+  item_rarity TEXT DEFAULT '',
+  winner_id   BIGINT REFERENCES players(id) ON DELETE SET NULL,
+  winner      TEXT NOT NULL,
+  dkp         INTEGER NOT NULL,
+  closed_at   TIMESTAMPTZ DEFAULT now(),
+  created_at  TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS dkp_history (
+  id          BIGINT PRIMARY KEY,
+  type        TEXT NOT NULL DEFAULT 'earn',
+  player_id   BIGINT REFERENCES players(id) ON DELETE SET NULL,
+  text        TEXT DEFAULT '',
+  points      INTEGER DEFAULT 0,
+  by_who      TEXT DEFAULT 'Sistema',
+  created_at  TIMESTAMPTZ DEFAULT now()
+);
+
+-- ═══════════════════════════════════
+-- HABILITAR REALTIME
+-- ═══════════════════════════════════
+ALTER PUBLICATION supabase_realtime ADD TABLE bids;
+ALTER PUBLICATION supabase_realtime ADD TABLE auctions;
+ALTER PUBLICATION supabase_realtime ADD TABLE players;
+ALTER PUBLICATION supabase_realtime ADD TABLE items;
+
+-- ═══════════════════════════════════
+-- ROW LEVEL SECURITY (necessário para Vercel/anon key)
+-- ═══════════════════════════════════
+ALTER TABLE clans          ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cps            ENABLE ROW LEVEL SECURITY;
+ALTER TABLE players        ENABLE ROW LEVEL SECURITY;
+ALTER TABLE members        ENABLE ROW LEVEL SECURITY;
+ALTER TABLE items          ENABLE ROW LEVEL SECURITY;
+ALTER TABLE bosses         ENABLE ROW LEVEL SECURITY;
+ALTER TABLE boss_responses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE auctions       ENABLE ROW LEVEL SECURITY;
+ALTER TABLE bids           ENABLE ROW LEVEL SECURITY;
+ALTER TABLE auction_history ENABLE ROW LEVEL SECURITY;
+ALTER TABLE dkp_history    ENABLE ROW LEVEL SECURITY;
+
+-- Políticas abertas (a autenticação é feita pela aplicação)
+CREATE POLICY IF NOT EXISTS "allow_all" ON clans          FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY IF NOT EXISTS "allow_all" ON cps            FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY IF NOT EXISTS "allow_all" ON players        FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY IF NOT EXISTS "allow_all" ON members        FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY IF NOT EXISTS "allow_all" ON items          FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY IF NOT EXISTS "allow_all" ON bosses         FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY IF NOT EXISTS "allow_all" ON boss_responses FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY IF NOT EXISTS "allow_all" ON auctions       FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY IF NOT EXISTS "allow_all" ON bids           FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY IF NOT EXISTS "allow_all" ON auction_history FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY IF NOT EXISTS "allow_all" ON dkp_history    FOR ALL USING (true) WITH CHECK (true);
+
+══════════════════════════════════ */
+
+/* ══════════════════════════════════
+   SUPABASE CONFIG — substitua pelos seus valores
+══════════════════════════════════ */
+const SUPABASE_URL = 'https://ctfyscolsqfarfzapgna.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0ZnlzY29sc3FmYXJmemFwZ25hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk3Mjk4NDAsImV4cCI6MjA5NTMwNTg0MH0.Putdt8dd5gC26tGIUuCmAnL2AqfYOm6WtEYwEo5zkiQ';
+const SUPABASE_CONFIGURED = SUPABASE_URL.startsWith('https://') && SUPABASE_KEY.length > 20;
+const sb = SUPABASE_CONFIGURED
+  ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;
+
+if(!SUPABASE_CONFIGURED) {
+  console.warn('[DKP] Supabase NÃO configurado. Dados salvos apenas localmente (localStorage). Preencha SUPABASE_URL e SUPABASE_KEY no topo do script.');
+}
+
+const ADMIN_CRED = {user:'admin', pass:'dkpmasterkill2026'};
+/* Guard p/ evitar finalizar o mesmo leilão duas vezes na mesma sessão */
+const finalizedAuctionIds = new Set();
+
+let currentUser = null;
+let loginMode   = 'member';
+let activeBidAuctionId = null;
+let timerIntervals = {};
+
+/* ══════════════════════════════════
+   STATE / STORAGE
+══════════════════════════════════ */
+const DEFAULT_STATE = {
+  players: [],
+  items: [
+    {id:1,name:"Baium's Ring",      type:"Joia",    boss:"Baium",    rarity:"legendary",grade:"",cost:200,icon:"💍"},
+    {id:2,name:"Antharas' Earring", type:"Joia",    boss:"Antharas", rarity:"legendary",grade:"",cost:300,icon:"👂"},
+    {id:3,name:"Valakas' Necklace", type:"Joia",    boss:"Valakas",  rarity:"legendary",grade:"",cost:350,icon:"📿"},
+    {id:4,name:"Queen Ant's Ring",  type:"Joia",    boss:"Queen Ant",rarity:"epic",     grade:"",cost:150,icon:"💍"},
+    {id:5,name:"Core's Ring",       type:"Joia",    boss:"Core",     rarity:"epic",     grade:"",cost:130,icon:"💍"},
+    {id:6,name:"Orfen's Earring",   type:"Joia",    boss:"Orfen",    rarity:"epic",     grade:"",cost:140,icon:"👂"},
+    {id:7,name:"Zaken's Earring",   type:"Joia",    boss:"Zaken",    rarity:"rare",     grade:"",cost:100,icon:"👂"},
+    {id:8,name:"Sailren's Talisman",type:"Talismã", boss:"Sailren",  rarity:"rare",     grade:"",cost:80, icon:"🔮"},
+  ],
+  auctions: [],
+  leilaoHistory: [],
+  history: [],
+  bosses: [],
+  members: [],
+  pendingMembers: [],
+  clans: [],            // [{name}]
+  cps: [],              // [{name, clan}]
+  nextId: 30,
+};
+
+/* ══════════════════════════════════
+   ESTADO LOCAL (sincronizado com Supabase)
+   O estado em memória é a fonte de verdade do UI.
+   O Supabase é a persistência.
+══════════════════════════════════ */
+let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+// Fallback: mantém localStorage como backup
+function loadStateLocal() {
+  try {
+    const s = localStorage.getItem('mkill_dkp_v3');
+    if(s) {
+      const p = JSON.parse(s);
+      if(!p.auctions) p.auctions = [];
+      if(!p.bosses)   p.bosses   = [];
+      if(!p.history)  p.history  = [];
+      if(!p.members)  p.members  = [];
+      if(!p.pendingMembers) p.pendingMembers = [];
+      return p;
+    }
+  } catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_STATE));
+}
+function saveStateLocal() {
+  try { localStorage.setItem('mkill_dkp_v3', JSON.stringify(state)); } catch(e){}
+}
+
+/* ─── Salvar no Supabase (chamado após cada mutação) ─── */
+async function saveState() {
+  saveStateLocal(); // backup imediato
+
+  if(!SUPABASE_CONFIGURED || !sb) return; // sem Supabase configurado, só salva local
+
+  try {
+    // Upsert clans
+    if((state.clans||[]).length) {
+      await sb.from('clans').upsert(state.clans.map(c=>({name:c.name})), {onConflict:'name'});
+    }
+    // Upsert cps
+    if((state.cps||[]).length) {
+      await sb.from('cps').upsert(state.cps.map(c=>({name:c.name, clan:c.clan||null})), {onConflict:'name'});
+    }
+
+    // Upsert todos os players
+    if(state.players.length) {
+      const players = state.players.map(p=>({
+        id: p.id, name: p.name, cls: p.cls,
+        dkp: p.dkp, spent: p.spent, raids: p.raids,
+        cp: p.cp||null
+      }));
+      await sb.from('players').upsert(players, {onConflict:'id'});
+    }
+
+    // Upsert todos os items
+    if(state.items.length) {
+      const items = state.items.map(i=>({
+        id: i.id, name: i.name, type: i.type, boss: i.boss,
+        rarity: i.rarity, grade: i.grade||'', cost: i.cost, icon: i.icon||'💎',
+        in_auction: !!(state.auctions||[]).find(a=>a.item.id===i.id)
+      }));
+      await sb.from('items').upsert(items, {onConflict:'id'});
+    }
+
+    // Upsert members
+    const allMembers = [...(state.members||[]), ...(state.pendingMembers||[])];
+    for(const m of allMembers) {
+      await sb.from('members').upsert({
+        id: m.id,
+        user_name: m.user,
+        pass_hash: m.pass,
+        char_name: m.charName,
+        player_id: m.playerId||null,
+        status: m.status||'pending',
+        clan: m.clan||null,
+        role: m.role||'member',
+        mod_cp: m.modCp||null,
+        cls: m.cls||'DPS',
+        discord: m.discord||''
+      }, {onConflict:'id'});
+    }
+
+    // Upsert bosses
+    for(const b of (state.bosses||[])) {
+      const dt = b.datetime ? new Date(b.datetime) : null;
+      await sb.from('bosses').upsert({
+        id: b.id, name: b.name, type: b.type, icon: b.icon||'☠',
+        boss_date: dt ? dt.toISOString().split('T')[0] : null,
+        boss_time: dt ? dt.toTimeString().slice(0,5) : null,
+        dkp: b.dkp||0, note: b.note||'', code: b.code||''
+      }, {onConflict:'id'});
+
+      // Upsert boss responses
+      for(const r of (b.responses||[])) {
+        await sb.from('boss_responses').upsert({
+          boss_id: b.id,
+          player_id: r.playerId,
+          player_name: r.playerName||'',
+          photo_url: r.photo||null,
+          confirmed: r.confirmed||false,
+          confirmed_at: r.confirmedAt||null
+        }, {onConflict:'boss_id,player_id'});
+      }
+    }
+
+    // Upsert auctions
+    for(const a of (state.auctions||[])) {
+      await sb.from('auctions').upsert({
+        id: a.id,
+        item_id: a.item.id,
+        min_bid: a.minBid||0,
+        ends_at: new Date(a.endTime).toISOString(),
+        closed: false,
+        winner_id: null,
+        winner_name: '',
+        final_bid: 0
+      }, {onConflict:'id'});
+
+      // OBS: bids são salvos diretamente em submitBid() para evitar
+      // colisões de PK entre clientes. Não fazer upsert em massa aqui.
+    }
+
+    // Insert new DKP history entries (only unsaved ones) — id é BIGSERIAL
+    const histToSave = (state.history||[]).filter(h=>!h._saved);
+    for(const h of histToSave) {
+      const { data, error } = await sb.from('dkp_history').insert({
+        type: h.type,
+        player_id: h.player,
+        text: h.text,
+        points: h.points,
+        by_who: h.by||'Sistema'
+      }).select('id').maybeSingle();
+      if(!error) { h._saved = true; if(data?.id) h.id = data.id; }
+    }
+
+  } catch(err) {
+    console.warn('Supabase saveState error:', err.message);
+  }
+}
+
+/* ─── Carregar dados do Supabase ─── */
+async function loadFromSupabase() {
+  showLoadingScreen(true);
+  if(!SUPABASE_CONFIGURED || !sb) {
+    // Supabase não configurado — usa localStorage como fallback
+    state = loadStateLocal();
+    showLoadingScreen(false);
+    return;
+  }
+  try {
+    const [
+      { data: players },
+      { data: items },
+      { data: members },
+      { data: bosses },
+      { data: bossResponses },
+      { data: auctions },
+      { data: bids },
+      { data: aucHistory },
+      { data: dkpHistory },
+      { data: clans },
+      { data: cps }
+    ] = await Promise.all([
+      sb.from('players').select('*').order('dkp', {ascending:false}),
+      sb.from('items').select('*'),
+      sb.from('members').select('*'),
+      sb.from('bosses').select('*').order('boss_date', {ascending:true}),
+      sb.from('boss_responses').select('*'),
+      sb.from('auctions').select('*').eq('closed', false),
+      sb.from('bids').select('*, players(name)').order('value', {ascending:true}),
+      sb.from('auction_history').select('*').order('closed_at', {ascending:false}),
+      sb.from('dkp_history').select('*').order('created_at', {ascending:false}),
+      sb.from('clans').select('*').order('name'),
+      sb.from('cps').select('*').order('name')
+    ]);
+
+    // Map clans / cps
+    state.clans = (clans||[]).map(c=>({name:c.name}));
+    state.cps   = (cps||[]).map(c=>({name:c.name, clan:c.clan||''}));
+
+    // Map players
+    state.players = (players||[]).map(p=>({
+      id: p.id, name: p.name, cls: p.cls,
+      dkp: p.dkp, spent: p.spent, raids: p.raids,
+      cp: p.cp||''
+    }));
+
+    // Map items
+    state.items = (items||[]).map(i=>({
+      id: i.id, name: i.name, type: i.type, boss: i.boss,
+      rarity: i.rarity, grade: i.grade||'', cost: i.cost, icon: i.icon||'💎'
+    }));
+
+    // Map members
+    const approved = (members||[]).filter(m=>m.status==='approved').map(m=>({
+      id: m.id, user: m.user_name, pass: m.pass_hash,
+      charName: m.char_name, playerId: m.player_id,
+      status: m.status, cls: m.cls||'DPS', discord: m.discord||'',
+      clan: m.clan||'', role: m.role||'member', modCp: m.mod_cp||'', cp: m.cp||''
+    }));
+    const pending = (members||[]).filter(m=>m.status==='pending').map(m=>({
+      id: m.id, user: m.user_name, pass: m.pass_hash,
+      charName: m.char_name, playerId: m.player_id,
+      status: m.status, cls: m.cls||'DPS', discord: m.discord||'', createdAt: m.created_at,
+      clan: m.clan||'', role: m.role||'member', modCp: m.mod_cp||'', cp: m.cp||''
+    }));
+    state.members = approved;
+    state.pendingMembers = pending;
+
+    // Map bosses with responses
+    state.bosses = (bosses||[]).map(b=>{
+      const responses = (bossResponses||[]).filter(r=>r.boss_id===b.id).map(r=>({
+        playerId: r.player_id,
+        playerName: r.player_name,
+        photo: r.photo_url,
+        confirmed: r.confirmed,
+        confirmedAt: r.confirmed_at,
+        status: 'accepted',
+        datetime: r.created_at
+      }));
+      const dateStr = b.boss_date && b.boss_time
+        ? b.boss_date + 'T' + b.boss_time
+        : null;
+      return {
+        id: b.id, name: b.name, type: b.type, icon: b.icon||'☠',
+        datetime: dateStr, dkp: b.dkp||0,
+        note: b.note||'', code: b.code||'',
+        responses
+      };
+    });
+
+    // Map auctions with bids
+    const itemMap = {};
+    state.items.forEach(i=>{ itemMap[i.id]=i; });
+    state.auctions = (auctions||[]).map(a=>{
+      const aucBids = (bids||[])
+        .filter(b=>b.auction_id===a.id)
+        .map(b=>{
+          const p = state.players.find(x=>x.id===b.player_id);
+          return { id: b.id, playerId: b.player_id, player: p?.name||b.players?.name||'?', value: b.value, datetime: b.created_at };
+        })
+        // FIX: Ordenar por valor crescente — last bid = maior lance
+        .sort((x,y)=>x.value-y.value);
+      return {
+        id: a.id,
+        item: itemMap[a.item_id] ? JSON.parse(JSON.stringify(itemMap[a.item_id])) : {id:a.item_id,name:'?',rarity:'rare',boss:'?',type:'?',grade:'',cost:0,icon:'💎'},
+        minBid: a.min_bid,
+        endTime: new Date(a.ends_at).getTime(),
+        bids: aucBids
+      };
+    });
+
+    // Map auction history
+    state.leilaoHistory = (aucHistory||[]).map(h=>({
+      item: h.item_name, grade: h.item_grade||'',
+      winner: h.winner, winnerId: h.winner_id||null,
+      dkp: h.dkp, boss: h.item_boss||'',
+      datetime: h.closed_at || h.created_at
+    }));
+
+    // Map DKP history
+    state.history = (dkpHistory||[]).map(h=>({
+      id: h.id, type: h.type, player: h.player_id,
+      text: h.text, points: h.points, by: h.by_who,
+      datetime: h.created_at, _saved: true
+    }));
+
+    // nextId: find max id across all tables
+    const allIds = [
+      ...(state.players.map(x=>x.id)),
+      ...(state.items.map(x=>x.id)),
+      ...(state.members.map(x=>x.id)),
+      ...(state.pendingMembers.map(x=>x.id)),
+      ...(state.bosses.map(x=>x.id)),
+      ...(state.auctions.map(x=>x.id)),
+      ...(state.history.map(x=>x.id))
+    ].filter(Boolean);
+    state.nextId = allIds.length ? Math.max(...allIds) + 1 : 30;
+
+    saveStateLocal();
+    setupRealtime(); // inicia escuta em tempo real de lances
+  } catch(err) {
+    console.warn('Supabase load failed, using localStorage fallback:', err.message);
+    state = loadStateLocal();
+  }
+  showLoadingScreen(false);
+}
+
+function showLoadingScreen(show) {
+  let el = document.getElementById('loading-screen');
+  if(!el) {
+    el = document.createElement('div');
+    el.id = 'loading-screen';
+    el.style.cssText = 'position:fixed;inset:0;background:#0a0908;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px';
+    el.innerHTML = `<div style="font-size:3rem">⚔</div>
+      <div style="font-family:Cinzel,serif;font-size:14px;letter-spacing:3px;color:#c9922a">CLAN MASTERKILL</div>
+      <div style="font-family:Cinzel,serif;font-size:11px;letter-spacing:2px;color:#5a4e3e">Carregando dados...</div>`;
+    document.body.appendChild(el);
+  }
+  el.style.display = show ? 'flex' : 'none';
+}
+
+/* ══════════════════════════════════
+   AUTH
+══════════════════════════════════ */
+function doLogin() {
+  const user = document.getElementById('login-user').value.trim();
+  const pass = document.getElementById('login-pass').value;
+  const err  = document.getElementById('login-error');
+
+  // Admin login
+  if(loginMode==='admin') {
+    if(user===ADMIN_CRED.user && pass===ADMIN_CRED.pass) {
+      enterApp({name:user, role:'admin', displayName:'Admin'});
+    } else {
+      err.textContent='✕ Usuário ou senha de admin incorretos.';
+    }
+    return;
+  }
+
+  // Member login — check dynamic accounts
+  const acc = (state.members||[]).find(m=>m.user.toLowerCase()===user.toLowerCase() && m.pass===pass);
+  if(acc) {
+    if(acc.status==='pending') { err.textContent='⌛ Cadastro aguardando aprovação do Admin.'; return; }
+    if(acc.status==='rejected') { err.textContent='✕ Cadastro recusado pelo Admin. Contate o líder do clã.'; return; }
+    // find linked player
+    const player = state.players.find(p=>p.id===acc.playerId || p.name.toLowerCase()===acc.charName.toLowerCase());
+    const role = acc.role==='moderator' ? 'moderator' : 'member';
+    enterApp({name:acc.user, role, displayName:acc.charName||acc.user, memberId:acc.id, playerId:player?.id||null, modCp: acc.modCp||''});
+  } else {
+    err.textContent='✕ Usuário ou senha incorretos. Crie uma conta se ainda não tem.';
+  }
+}
+
+function enterApp(user) {
+  currentUser = user;
+  // Persistir sessão para sobreviver ao F5
+  try { sessionStorage.setItem('mkill_session', JSON.stringify(user)); } catch(e){}
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('ub-name').textContent = '👤 '+(user.displayName||user.name);
+  const roleLabel = user.role==='admin' ? 'Admin' : (user.role==='moderator' ? `Moderador · ${user.modCp||'CP'}` : 'Membro');
+  document.getElementById('ub-role').textContent = roleLabel;
+  document.getElementById('ub-role').className   = 'user-bar-role '+(user.role==='admin'?'role-admin':'role-member');
+  document.getElementById('tab-btn-admin').style.display = (user.role==='admin'||user.role==='moderator') ? '' : 'none';
+  document.getElementById('login-error').textContent = '';
+  renderStats(); renderRanking();
+  startAllCountdowns();
+  startBossAlertSystem();
+}
+
+function doLogout() {
+  currentUser = null;
+  try { sessionStorage.removeItem('mkill_session'); } catch(e){}
+  Object.values(timerIntervals).forEach(clearInterval);
+  timerIntervals = {};
+  if(bossAlertInterval) { clearInterval(bossAlertInterval); bossAlertInterval=null; }
+  alertedBosses.clear();
+  document.getElementById('boss-notif').style.display='none';
+  document.getElementById('boss-alert-modal').classList.remove('open');
+  document.getElementById('register-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  setLoginTab('member');
+}
+
+/* ══════════════════════════════════
+   HELPERS
+══════════════════════════════════ */
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+function fmtDT(iso) {
+  if(!iso) return '—';
+  const d=new Date(iso);
+  return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+
+         d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+}
+function nowISO() { return new Date().toISOString(); }
+function rankBadge(i) {
+  if(i===0) return '<span class="rank-badge rank-1">1</span>';
+  if(i===1) return '<span class="rank-badge rank-2">2</span>';
+  if(i===2) return '<span class="rank-badge rank-3">3</span>';
+  return `<span class="rank-badge rank-n">${i+1}</span>`;
+}
+function clsBadge(cls)  { return `<span class="class-badge cls-${CLASSES[cls]}">${CLASS_EMOJI[cls]} ${cls}</span>`; }
+function rarityBadge(r) {
+  const m={legendary:'🌟 Lendário',epic:'💜 Épico',rare:'🔵 Raro'};
+  return `<span class="item-rarity rarity-${r}">${m[r]||r}</span>`;
+}
+function gradeBadge(g) {
+  if(!g) return '';
+  const l={S:'⭐ S',A:'🔶 A',B:'🔷 B',C:'⬜ C'};
+  return `<span class="grade-badge grade-${g}">${l[g]||g}</span>`;
+}
+function addHistory(type, playerId, text, points, byWho) {
+  state.history.unshift({id:state.nextId++,type,player:playerId,text,points,by:byWho||currentUser?.name||'Sistema',datetime:nowISO()});
+}
+function isAdmin() { return currentUser?.role==='admin'; }
+function isModerator() { return currentUser?.role==='moderator'; }
+function isStaff() { return isAdmin() || isModerator(); }
+function modCp() { return currentUser?.modCp || ''; }
+/* Pode o staff agir sobre este player? Admin pode tudo; moderador só nos players do CP dele. */
+function canManagePlayer(p) {
+  if(isAdmin()) return true;
+  if(isModerator() && p && p.cp && p.cp===modCp()) return true;
+  return false;
+}
+
+/* ══════════════════════════════════
+   TABS
+══════════════════════════════════ */
+function switchTab(t) {
+  if(t==='admin' && !isStaff()) { showToast('⛔ Acesso restrito.'); return; }
+  document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===t));
+  const el = document.getElementById('tab-'+t);
+  if(el) el.classList.add('active');
+  if(t==='ranking')   { renderStats(); renderRanking(); }
+  if(t==='leilao')    { renderLeilao(); }
+  if(t==='itens')     { renderItems(); }
+  if(t==='historico') { renderHistorico(); }
+  if(t==='bosses')    { renderBosses(); }
+  if(t==='admin')     { renderAdmin(); }
+}
+
+/* ══════════════════════════════════
+   STATS
+══════════════════════════════════ */
+function renderStats() {
+  const total = state.players.reduce((s,p)=>s+p.dkp,0);
+  const spent = state.players.reduce((s,p)=>s+p.spent,0);
+  const top   = [...state.players].sort((a,b)=>b.dkp-a.dkp)[0];
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Membros</div><div class="stat-value">${state.players.length}</div></div>
+    <div class="stat-card"><div class="stat-label">DKP Circulação</div><div class="stat-value">${total.toLocaleString()}</div></div>
+    <div class="stat-card"><div class="stat-label">DKP Gasto</div><div class="stat-value red">${spent.toLocaleString()}</div></div>
+    <div class="stat-card"><div class="stat-label">Líder DKP</div><div class="stat-value" style="font-size:.95rem">${top?.name||'—'}</div></div>
+    <div class="stat-card"><div class="stat-label">Itens no Catálogo</div><div class="stat-value green">${state.items.length}</div></div>
+  `;
+}
+
+/* ══════════════════════════════════
+   RANKING
+══════════════════════════════════ */
+function renderRanking() {
+  const q   = (document.getElementById('search-player')?.value||'').toLowerCase();
+  const cl  = document.getElementById('filter-class')?.value||'';
+  const cpf = document.getElementById('filter-cp')?.value||'';
+  // Popula o filtro de CP dinamicamente
+  const cpSel = document.getElementById('filter-cp');
+  if(cpSel) {
+    const curVal = cpSel.value;
+    const cpNames = [...new Set((state.cps||[]).map(c=>c.name))].sort();
+    cpSel.innerHTML = '<option value="">Todos os CPs</option>' + cpNames.map(n=>`<option value="${n}"${curVal===n?' selected':''}>${n}</option>`).join('');
+  }
+  let pl   = [...state.players].sort((a,b)=>b.dkp-a.dkp);
+  let list = pl.filter(p=>p.name.toLowerCase().includes(q)&&(!cl||p.cls===cl)&&(!cpf||p.cp===cpf));
+  const tbody = document.getElementById('ranking-tbody');
+  if(!list.length) { tbody.innerHTML=`<tr><td colspan="9" class="empty-state">Nenhum jogador</td></tr>`; return; }
+  tbody.innerHTML = list.map(p=>{
+    const ri = pl.findIndex(x=>x.id===p.id);
+    // Badge de CP: visível para todos
+    const cpBadge = p.cp
+      ? `<span style="display:inline-block;padding:2px 8px;border-radius:3px;font-family:'Cinzel',serif;font-size:9px;letter-spacing:1px;background:rgba(42,92,140,0.2);color:var(--blue-light);border:1px solid rgba(90,156,217,0.3)">${p.cp}</span>`
+      : `<span style="color:var(--text-dim);font-size:12px">—</span>`;
+    return `<tr>
+      <td>${rankBadge(ri)}</td>
+      <td><strong>${p.name}</strong></td>
+      <td>${clsBadge(p.cls)}</td>
+      <td>${cpBadge}</td>
+      <td><span class="dkp-val">${p.dkp.toLocaleString()}</span></td>
+      <td><span class="dkp-spent">${p.spent.toLocaleString()}</span></td>
+      <td>${(p.dkp+p.spent).toLocaleString()}</td>
+      <td>${p.raids}</td>
+      <td style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+        ${canManagePlayer(p)?`
+          <button class="action-btn" style="padding:4px 9px;font-size:9px" onclick="openAdjust(${p.id})">± DKP</button>
+          ${isAdmin()?`<button class="action-btn danger" style="padding:4px 9px;font-size:9px" onclick="removePlayer(${p.id})">✕</button>`:''}
+        `:'<span style="color:var(--text-dim);font-size:12px">—</span>'}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════
+   LEILÃO MÚLTIPLO
+══════════════════════════════════ */
+function renderLeilao() {
+  // limpar timers antigos
+  Object.keys(timerIntervals).filter(k=>k.startsWith('auc-')).forEach(k=>{ clearInterval(timerIntervals[k]); delete timerIntervals[k]; });
+
+  const grid = document.getElementById('auctions-grid');
+  if(!state.auctions.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:2rem;text-align:center;color:var(--text-muted);font-style:italic">Nenhum leilão ativo — Admin abre leilões no painel Admin</div>`;
+  } else {
+    grid.innerHTML = state.auctions.map(a=>buildAuctionCard(a)).join('');
+    state.auctions.forEach(a=>startAucCountdown(a.id));
+  }
+
+  // history — sempre atualiza com o estado mais recente
+  const tbody = document.getElementById('leilao-history-tbody');
+  if(state.leilaoHistory.length) {
+    tbody.innerHTML = state.leilaoHistory.map(l=>{
+      const winnerPlayer = l.winnerId ? state.players.find(x=>x.id===l.winnerId) : null;
+      const winnerCls    = winnerPlayer ? winnerPlayer.cls : '';
+      const clsLabel     = winnerCls ? `<span style="font-size:10px;color:var(--text-muted)"> · ${CLASS_EMOJI[winnerCls]||''} ${winnerCls}</span>` : '';
+      return `<tr>
+        <td><strong>${l.item}</strong></td>
+        <td>${gradeBadge(l.grade||'')}</td>
+        <td style="color:var(--green-light);font-family:'Cinzel',serif;font-size:12px">${l.winner}${clsLabel}</td>
+        <td><span class="dkp-val">${l.dkp.toLocaleString()}</span></td>
+        <td style="color:var(--crimson-light)">${l.boss||'—'}</td>
+        <td style="color:var(--text-muted);font-size:12px">${fmtDT(l.datetime)}</td>
+      </tr>`;
+    }).join('');
+  } else {
+    tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Nenhum leilão finalizado</td></tr>`;
+  }
+}
+
+function buildAuctionCard(a) {
+  const topBid = a.bids.length ? a.bids[a.bids.length-1] : null;
+  // Deduplica por player: mantém apenas o maior lance de cada um
+  const uniqueBids = Object.values(
+    a.bids.reduce((acc, b) => {
+      if(!acc[b.playerId] || acc[b.playerId].value < b.value) acc[b.playerId] = b;
+      return acc;
+    }, {})
+  ).sort((x,y)=>y.value-x.value);
+  const bidsHtml = uniqueBids.length
+    ? `<div class="ac-bids-mini">${uniqueBids.slice(0,5).map(b=>`<div class="ac-bid-entry"><span>${b.player}</span><span style="color:var(--gold-light)">${b.value.toLocaleString()} DKP</span></div>`).join('')}</div>`
+    : '';
+  return `<div class="auction-card" id="acard-${a.id}">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+      <div>
+        <div class="ac-name">${a.item.icon||'💎'} ${a.item.name}</div>
+        <div class="ac-meta">${gradeBadge(a.item.grade)} ${rarityBadge(a.item.rarity)} · ${a.item.boss}</div>
+      </div>
+      <div>
+        <div class="ac-timer" id="actimer-${a.id}">--:--</div>
+        <div class="ac-timer-label">restante</div>
+      </div>
+    </div>
+    <div class="ac-bid-row">
+      <div>
+        <div class="ac-bid-label">Lance atual</div>
+        <div class="ac-bid-val" id="acbidval-${a.id}">${(topBid?topBid.value:a.minBid).toLocaleString()} DKP</div>
+      </div>
+      <div style="text-align:right">
+        <div class="ac-leader">Líder: <span id="acleader-${a.id}">${topBid?topBid.player:'Nenhum'}</span></div>
+        <div style="font-size:11px;color:var(--text-dim)">Min: ${a.minBid} DKP</div>
+      </div>
+    </div>
+    ${bidsHtml}
+    <div class="ac-actions">
+      ${a.endTime > Date.now()
+        ? `<button class="action-btn" style="flex:1;font-size:10px;padding:7px" onclick="openBidModal(${a.id})">⚔ Dar Lance</button>`
+        : `<span style="font-family:'Cinzel',serif;font-size:10px;color:var(--text-dim);flex:1;text-align:center;padding:7px">Leilão Encerrado</span>`
+      }
+      ${isAdmin()?`
+        ${a.endTime <= Date.now()
+          ? `<button class="action-btn" style="font-size:10px;padding:7px 12px;background:rgba(58,140,78,0.2);border-color:rgba(93,201,122,0.4);color:var(--green-light)" onclick="finalizeAuction(${a.id})">✔ Encerrar</button>`
+          : ``
+        }
+        <button class="action-btn danger" style="font-size:10px;padding:7px 12px" onclick="cancelAuction(${a.id})">✕ Cancelar</button>
+      `:''}
+    </div>
+  </div>`;
+}
+
+function startAucCountdown(aId) {
+  const k = 'auc-'+aId;
+  if(timerIntervals[k]) clearInterval(timerIntervals[k]);
+
+  // FIX: Se o leilão já expirou quando a página carregou,
+  // exibe 00:00 mas NÃO finaliza automaticamente (evita DKP duplicado).
+  // O admin deve encerrar/cancelar manualmente ou o realtime cuida disso.
+  const aCheck = state.auctions.find(x=>x.id===aId);
+  if(!aCheck) return;
+  if(aCheck.endTime <= Date.now()) {
+    const el = document.getElementById('actimer-'+aId);
+    if(el) {
+      el.textContent = 'ENCERRADO';
+      el.style.color = 'var(--text-dim)';
+      el.style.fontSize = '0.9rem';
+    }
+    return;
+  }
+
+  timerIntervals[k] = setInterval(()=>{
+    const a = state.auctions.find(x=>x.id===aId);
+    if(!a) { clearInterval(timerIntervals[k]); delete timerIntervals[k]; return; }
+    const rem = Math.max(0, a.endTime - Date.now());
+    const m = Math.floor(rem/60000), s = Math.floor((rem%60000)/1000);
+    const el = document.getElementById('actimer-'+aId);
+    if(el) el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if(rem===0) {
+      clearInterval(timerIntervals[k]);
+      delete timerIntervals[k];
+      // QUALQUER cliente pode finalizar — a finalização é idempotente no DB
+      // (trigger BEFORE UPDATE só age quando closed: false → true).
+      // Pequeno atraso aleatório minimiza chamadas concorrentes redundantes.
+      const delay = isAdmin() ? 0 : 500 + Math.floor(Math.random()*1500);
+      setTimeout(()=>finalizeAuction(aId), delay);
+    }
+  }, 1000);
+}
+
+function startAllCountdowns() {
+  state.auctions.forEach(a=>startAucCountdown(a.id));
+  // Também tenta finalizar leilões já expirados ao carregar a página
+  state.auctions.filter(a=>a.endTime<=Date.now()).forEach(a=>{
+    const delay = isAdmin() ? 0 : 1000 + Math.floor(Math.random()*2000);
+    setTimeout(()=>finalizeAuction(a.id), delay);
+  });
+}
+
+/* ──────────────────────────────────
+   FINALIZAR LEILÃO — idempotente
+   Qualquer cliente pode chamar. A lógica de DKP + auction_history
+   é feita pelo trigger fn_finalize_auction no banco (atômico).
+   Após o UPDATE, deletamos a linha do auction para tirar do "Ativos".
+──────────────────────────────────── */
+async function finalizeAuction(aId) {
+  if(finalizedAuctionIds.has(aId)) return;
+  finalizedAuctionIds.add(aId);
+
+  const idx = state.auctions.findIndex(x=>x.id===aId);
+  const a = idx>=0 ? state.auctions[idx] : null;
+
+  if(!sb) {
+    // Modo offline — debita DKP local
+    if(a && a.bids.length) {
+      const w = a.bids[a.bids.length-1];
+      const p = state.players.find(x=>x.id===w.playerId);
+      if(p) { p.dkp = Math.max(0, p.dkp - w.value); p.spent += w.value; }
+      state.leilaoHistory.unshift({
+        item:a.item.name, grade:a.item.grade||'', winner:w.player,
+        winnerId:w.playerId, dkp:w.value, boss:a.item.boss, datetime:nowISO()
+      });
+      addHistory('spend', p?.id||0, `Venceu leilão: ${a.item.name}`, -w.value, 'Sistema');
+      showToast(`🏆 ${w.player} venceu: ${a.item.name}! -${w.value} DKP`);
+    }
+    if(idx>=0) state.auctions.splice(idx,1);
+    saveStateLocal(); renderLeilao(); renderStats(); renderRanking();
+    return;
+  }
+
+  try {
+    // 1) Verifica se ainda está aberto
+    const { data: existing } = await sb.from('auctions')
+      .select('closed').eq('id', aId).maybeSingle();
+
+    if(!existing) {
+      // Leilão já não existe — apenas remove do local
+      if(idx>=0) state.auctions.splice(idx,1);
+      renderLeilao();
+      return;
+    }
+
+    if(!existing.closed) {
+      // 2) Fecha — trigger DB grava auction_history + debita DKP atomicamente
+      const { error: updErr } = await sb.from('auctions')
+        .update({ closed: true }).eq('id', aId).eq('closed', false);
+      if(updErr) { console.warn('finalize update:', updErr.message); finalizedAuctionIds.delete(aId); return; }
+    }
+
+    // 3) Apaga bids e o leilão (já fechado) — tira de "Ativos"
+    await sb.from('bids').delete().eq('auction_id', aId);
+    await sb.from('auctions').delete().eq('id', aId);
+
+    // 4) Remove local imediatamente
+    if(idx>=0) state.auctions.splice(idx,1);
+
+    // 5) Recarrega histórico do banco (trigger já inseriu)
+    const { data: aucHistory } = await sb.from('auction_history')
+      .select('*').order('closed_at', {ascending:false});
+    if(aucHistory) {
+      state.leilaoHistory = aucHistory.map(h=>({
+        item: h.item_name, grade: h.item_grade||'',
+        winner: h.winner, winnerId: h.winner_id||null,
+        dkp: h.dkp, boss: h.item_boss,
+        datetime: h.closed_at || h.created_at
+      }));
+    }
+
+    // 6) Recarrega players (DKP foi debitado pelo trigger)
+    const { data: players } = await sb.from('players').select('*').order('dkp',{ascending:false});
+    if(players) {
+      state.players = players.map(p=>({
+        id:p.id, name:p.name, cls:p.cls, dkp:p.dkp,
+        spent:p.spent, raids:p.raids, cp:p.cp||''
+      }));
+    }
+
+    saveStateLocal();
+    renderLeilao(); renderStats(); renderRanking(); renderHistorico();
+
+    if(a && a.bids.length) {
+      const w = a.bids[a.bids.length-1];
+      showToast(`🏆 ${w.player} venceu: ${a.item.name}! -${w.value} DKP`);
+    } else if(a) {
+      showToast(`⌛ Leilão ${a.item.name} encerrado sem lances.`);
+    }
+  } catch(err) {
+    console.warn('finalizeAuction error:', err.message);
+    finalizedAuctionIds.delete(aId); // permite nova tentativa
+  }
+}
+
+function cancelAuction(aId) {
+  if(!isAdmin()) return;
+  if(!confirm('Cancelar este leilão?')) return;
+  const k='auc-'+aId;
+  if(timerIntervals[k]) { clearInterval(timerIntervals[k]); delete timerIntervals[k]; }
+  finalizedAuctionIds.add(aId); // impede que o timer ainda em fila finalize
+  state.auctions = state.auctions.filter(x=>x.id!==aId);
+  if(sb) {
+    sb.from('bids').delete().eq('auction_id', aId).then(()=>{}).catch(()=>{});
+    sb.from('auctions').delete().eq('id', aId).then(()=>{}).catch(()=>{});
+  }
+  saveState(); renderLeilao(); renderAdmin();
+  showToast('Leilão cancelado.');
+}
+
+function openBidModal(aId) {
+  const a = state.auctions.find(x=>x.id===aId);
+  if(!a) return;
+  // BLOQUEIO: leilão expirado não aceita lance
+  if(a.endTime <= Date.now()) {
+    showToast('⏱ Leilão já encerrado — aguarde o admin finalizar.');
+    return;
+  }
+  activeBidAuctionId = aId;
+  const topBid = a.bids.length ? a.bids[a.bids.length-1] : null;
+  document.getElementById('bid-modal-title').textContent = `Lance: ${a.item.name}`;
+  document.getElementById('bid-modal-item-info').textContent = `${a.item.boss} · ${a.item.type}${a.item.grade?' · Grau '+a.item.grade:''}`;
+  document.getElementById('bid-modal-cur').textContent    = (topBid?topBid.value:a.minBid).toLocaleString();
+  document.getElementById('bid-modal-leader').textContent = topBid?topBid.player:'Nenhum';
+
+  const selWrap = document.getElementById('bid-player-sel-wrap');
+  const sel     = document.getElementById('bid-player-sel');
+  const myInfo  = document.getElementById('bid-my-player-info');
+
+  if(isAdmin()) {
+    // Admin vê todos os jogadores — garante sem duplicatas
+    selWrap.style.display = '';
+    myInfo.style.display  = 'none';
+    const uniquePlayers = state.players.filter((p,i,arr)=>arr.findIndex(x=>x.id===p.id)===i);
+    sel.innerHTML = uniquePlayers.map(p=>`<option value="${p.id}">${p.name} (${p.dkp} DKP)</option>`).join('');
+  } else {
+    // Membro vê apenas seu próprio personagem
+    const myPlayer = currentUser.playerId
+      ? state.players.find(p=>p.id===currentUser.playerId)
+      : state.players.find(p=>p.name.toLowerCase()===(currentUser.displayName||'').toLowerCase());
+
+    selWrap.style.display = 'none';
+    myInfo.style.display  = '';
+
+    if(myPlayer) {
+      myInfo.innerHTML = `<div style="background:var(--bg-hover);border:1px solid var(--border);border-radius:6px;padding:10px 14px">
+        <div style="font-family:'Cinzel',serif;font-size:13px;color:var(--gold-light)">${myPlayer.name}</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:3px">Seu DKP disponível: <span style="color:var(--gold-light);font-family:'Cinzel',serif;font-size:15px;font-weight:600">${myPlayer.dkp.toLocaleString()}</span></div>
+        <div style="font-size:11px;color:var(--text-dim);margin-top:2px">⚠ O DKP só é debitado quando o leilão encerrar.</div>
+      </div>`;
+      sel.innerHTML = `<option value="${myPlayer.id}">${myPlayer.name}</option>`;
+    } else {
+      myInfo.innerHTML = `<div style="color:var(--crimson-light);font-size:13px">⚠ Personagem não encontrado no ranking. Contate o Admin.</div>`;
+      sel.innerHTML = '';
+    }
+  }
+
+  document.getElementById('bid-value-input').value = (topBid?topBid.value:a.minBid-1)+1;
+  document.getElementById('bid-modal').classList.add('open');
+}
+
+function closeBidModal() { document.getElementById('bid-modal').classList.remove('open'); activeBidAuctionId=null; }
+
+async function submitBid() {
+  const aId = activeBidAuctionId;
+  const a   = state.auctions.find(x=>x.id===aId);
+  if(!a) return;
+
+  // BLOQUEIO: não permite lance se leilão já expirou
+  if(a.endTime <= Date.now()) {
+    showToast('⏱ Leilão já encerrado — não é possível dar lance.');
+    closeBidModal();
+    return;
+  }
+
+  // BUG FIX: membros têm o select oculto, então lemos o player direto do currentUser
+  let pid;
+  if(isAdmin()) {
+    pid = parseInt(document.getElementById('bid-player-sel').value);
+  } else {
+    const myPlayer = currentUser.playerId
+      ? state.players.find(x=>x.id===currentUser.playerId)
+      : state.players.find(x=>x.name.toLowerCase()===(currentUser.displayName||'').toLowerCase());
+    if(!myPlayer) { showToast('⚠ Personagem não encontrado. Contate o Admin.'); return; }
+    pid = myPlayer.id;
+  }
+  const val = parseInt(document.getElementById('bid-value-input').value);
+  const p   = state.players.find(x=>x.id===pid);
+  if(!p) { showToast('Personagem não encontrado!'); return; }
+
+  const topVal = a.bids.length ? a.bids[a.bids.length-1].value : a.minBid-1;
+  if(isNaN(val)||val<=0)   { showToast('Digite um valor válido!'); return; }
+  if(val<=topVal)  { showToast(`Lance deve ser maior que ${topVal} DKP!`); return; }
+  if(p.dkp<val)    { showToast(`DKP insuficiente! Você tem ${p.dkp} DKP.`); return; }
+
+  // ─── SALVAR NO SUPABASE PRIMEIRO (id gerado pelo banco — BIGSERIAL) ───
+  // Isso garante que TODOS os membros conseguem dar lance sem colisão de PK.
+  if(sb) {
+    // Re-confirma no banco que o leilão ainda está aberto
+    const { data: aucRow, error: aucErr } = await sb
+      .from('auctions').select('id, closed, ends_at').eq('id', a.id).maybeSingle();
+    if(aucErr || !aucRow || aucRow.closed || new Date(aucRow.ends_at).getTime() <= Date.now()) {
+      showToast('⏱ Leilão encerrado no servidor.');
+      closeBidModal();
+      return;
+    }
+
+    // Upsert pelo constraint unique (auction_id, player_id) — SEM enviar id
+    const { data: savedRow, error } = await sb
+      .from('bids')
+      .upsert(
+        { auction_id: a.id, player_id: p.id, value: val },
+        { onConflict: 'auction_id,player_id' }
+      )
+      .select('id, created_at')
+      .maybeSingle();
+
+    if(error) {
+      console.warn('bid save error:', error.message);
+      showToast('✕ Erro ao salvar lance: ' + error.message);
+      return;
+    }
+
+    // Atualiza estado local APENAS após confirmação do banco
+    const existingIdx = a.bids.findIndex(b=>b.playerId===p.id);
+    const newBid = {
+      id: savedRow?.id || Date.now(),
+      playerId: p.id, player: p.name, value: val,
+      datetime: savedRow?.created_at || nowISO()
+    };
+    if(existingIdx >= 0) a.bids[existingIdx] = newBid; else a.bids.push(newBid);
+    a.bids.sort((x,y)=>x.value-y.value);
+  } else {
+    // Modo offline: usa id local
+    const existingIdx = a.bids.findIndex(b=>b.playerId===p.id);
+    const bidObj = {id: state.nextId++, playerId:p.id, player:p.name, value:val, datetime:nowISO()};
+    if(existingIdx >= 0) a.bids[existingIdx] = bidObj; else a.bids.push(bidObj);
+  }
+
+  closeBidModal(); saveStateLocal(); renderLeilao();
+  showToast(`⚔ Lance de ${val} DKP por ${p.name}!`);
+}
+
+/* ══════════════════════════════════
+   ITENS
+══════════════════════════════════ */
+function renderItems() {
+  const fg = document.getElementById('filter-grade')?.value||'';
+  const fr = document.getElementById('filter-rarity')?.value||'';
+  let items = [...state.items]
+    .filter(i=>(!fg||i.grade===fg)&&(!fr||i.rarity===fr))
+    .sort((a,b)=>(GRADE_ORDER[a.grade||'']||4)-(GRADE_ORDER[b.grade||'']||4));
+  const grid = document.getElementById('items-grid');
+  if(!items.length) { grid.innerHTML=`<div class="empty-state" style="grid-column:1/-1">Nenhum item encontrado</div>`; return; }
+  grid.innerHTML = items.map(item=>{
+    const inAuc = state.auctions.find(a=>a.item.id===item.id);
+    return `<div class="item-card ${item.rarity}">
+      <div class="item-header">
+        <div class="item-icon">${item.icon||'🗡'}</div>
+        <div style="flex:1">
+          <div class="item-name">${item.name}</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px;align-items:center">
+            ${item.grade?gradeBadge(item.grade):''}
+            ${rarityBadge(item.rarity)}
+          </div>
+          <div class="item-type">${item.type}</div>
+        </div>
+      </div>
+      <hr class="item-divider">
+      <div class="item-cost-row">
+        <span class="item-cost-label">Custo DKP</span>
+        <span class="item-cost-val">${item.cost.toLocaleString()}</span>
+      </div>
+      <div class="boss-tag">☠ Drop de: ${item.boss}</div>
+      <button class="item-btn bid-item-btn ${inAuc?'in-auction':''}" onclick="bidFromItem(${item.id})">
+        ${inAuc?'✅ Em Leilão — Dar Lance':'⚔ Dar Lance neste Item'}
+      </button>
+      ${isAdmin()?`<button class="item-btn remove-item-btn" onclick="removeItem(${item.id})">✕ Remover Item</button>`:''}
+    </div>`;
+  }).join('');
+}
+
+function bidFromItem(itemId) {
+  const a = state.auctions.find(x=>x.item.id===itemId);
+  if(!a) { showToast(isAdmin()?'Abra um leilão para este item no painel Admin.':'Nenhum leilão ativo para este item.'); return; }
+  if(a.endTime <= Date.now()) {
+    showToast('⏱ Leilão deste item já encerrado.');
+    return;
+  }
+  openBidModal(a.id);
+}
+
+function removeItem(itemId) {
+  if(!isAdmin()) { showToast('⛔ Acesso restrito ao Admin.'); return; }
+  const item = state.items.find(x=>x.id===itemId);
+  if(!item) return;
+  if(state.auctions.find(a=>a.item.id===itemId)) { showToast('Cancele o leilão deste item primeiro!'); return; }
+  if(!confirm(`Remover "${item.name}" do catálogo?`)) return;
+  state.items = state.items.filter(x=>x.id!==itemId);
+  if(sb) sb.from('items').delete().eq('id', itemId).then(({error})=>{ if(error) console.warn('delete item:', error.message); });
+  saveState(); renderItems(); renderAdmin();
+  showToast(`✕ ${item.name} removido.`);
+}
+
+/* ══════════════════════════════════
+   HISTÓRICO
+══════════════════════════════════ */
+function renderHistorico() {
+  // ── Histórico de leilões ganhos ──
+  const lhTbody = document.getElementById('hist-leilao-tbody');
+  if(lhTbody) {
+    if(state.leilaoHistory && state.leilaoHistory.length) {
+      lhTbody.innerHTML = state.leilaoHistory.map(l=>{
+        const winnerPlayer = l.winnerId ? state.players.find(x=>x.id===l.winnerId) : null;
+        const clsBadgeHtml = winnerPlayer ? clsBadge(winnerPlayer.cls) : '';
+        return `<tr>
+          <td><strong>${l.item}</strong></td>
+          <td>${gradeBadge(l.grade||'')}</td>
+          <td>
+            <span style="color:var(--green-light);font-family:'Cinzel',serif;font-size:12px">${l.winner}</span>
+            ${clsBadgeHtml ? `<br>${clsBadgeHtml}` : ''}
+          </td>
+          <td><span class="dkp-val">-${l.dkp.toLocaleString()}</span></td>
+          <td style="color:var(--crimson-light)">${l.boss||'—'}</td>
+          <td style="color:var(--text-muted);font-size:12px">${fmtDT(l.datetime)}</td>
+        </tr>`;
+      }).join('');
+    } else {
+      lhTbody.innerHTML = `<tr><td colspan="6" class="empty-state">Nenhum leilão encerrado ainda</td></tr>`;
+    }
+  }
+
+  // ── Histórico de DKP (ganhos/gastos manuais) ──
+  const pf   = document.getElementById('hist-player-filter');
+  const pval = pf.value;
+  pf.innerHTML = `<option value="">Todos os Jogadores</option>${state.players.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}`;
+  pf.value = pval;
+  const pid = parseInt(pf.value)||0;
+  const typ = document.getElementById('hist-type-filter').value;
+  let hist  = [...state.history];
+  if(pid) hist = hist.filter(h=>h.player===pid);
+  if(typ) hist = hist.filter(h=>h.type===typ);
+  const tbody = document.getElementById('historico-tbody');
+  if(!hist.length) { tbody.innerHTML=`<tr><td colspan="6" class="empty-state">Nenhum registro</td></tr>`; return; }
+  tbody.innerHTML = hist.map(h=>{
+    const p = state.players.find(x=>x.id===h.player);
+    return `<tr>
+      <td><span class="hist-type ${h.type==='earn'?'hist-earn':'hist-spend'}">${h.type==='earn'?'GANHO':'GASTO'}</span></td>
+      <td style="font-family:'Cinzel',serif;font-size:12px;color:var(--gold-light)">${p?.name||'—'}</td>
+      <td style="font-size:13px">${h.text}</td>
+      <td style="font-size:12px;color:var(--text-muted)">${h.by||'—'}</td>
+      <td style="font-family:'Cinzel',serif;font-weight:600;font-size:14px;color:${h.points>0?'var(--green-light)':'var(--crimson-light)'}">${h.points>0?'+':''}${h.points}</td>
+      <td style="font-size:11px;color:var(--text-muted);white-space:nowrap">${fmtDT(h.datetime)}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════
+   BOSS SCHEDULE
+══════════════════════════════════ */
+function renderBosses() {
+  const ft   = document.getElementById('boss-filter-type')?.value||'';
+  const list = (state.bosses||[]).filter(b=>!ft||b.type===ft);
+  const epic = (state.bosses||[]).filter(b=>b.type==='epic').length;
+  const raid = (state.bosses||[]).filter(b=>b.type==='raid').length;
+  document.getElementById('bs-total').textContent = (state.bosses||[]).length;
+  document.getElementById('bs-epic').textContent  = epic;
+  document.getElementById('bs-raid').textContent  = raid;
+  const upcoming = (state.bosses||[]).filter(b=>b.datetime&&new Date(b.datetime)>new Date())
+    .sort((a,b)=>new Date(a.datetime)-new Date(b.datetime));
+  document.getElementById('bs-next').textContent = upcoming.length?upcoming[0].name:'—';
+
+  const sorted = [...list].sort((a,b)=>{
+    if(!a.datetime&&!b.datetime) return 0;
+    if(!a.datetime) return 1; if(!b.datetime) return -1;
+    return new Date(a.datetime)-new Date(b.datetime);
+  });
+
+  const el = document.getElementById('boss-list');
+  if(!sorted.length) { el.innerHTML=`<div class="empty-state">Nenhum boss na agenda${isAdmin()?'. Adicione no painel Admin.':''}</div>`; return; }
+
+  el.innerHTML = sorted.map(b=>{
+    const dt  = b.datetime ? new Date(b.datetime) : null;
+    const now = new Date();
+    let cdown = '';
+    if(dt) {
+      const diff = dt - now;
+      if(diff>0) {
+        const days=Math.floor(diff/86400000), hrs=Math.floor((diff%86400000)/3600000), mins=Math.floor((diff%3600000)/60000);
+        const lbl = days>0?`${days}d ${hrs}h`:`${hrs}h ${mins}m`;
+        cdown = `<span class="boss-countdown${diff<3600000?' soon':''}">${diff<3600000?'🔥':''} ${lbl}</span>`;
+      } else {
+        cdown = `<span class="boss-countdown past">✓ Passou</span>`;
+      }
+    }
+
+    // Member response for this boss
+    const myResponse = !isAdmin() && currentUser?.playerId
+      ? (b.responses||[]).find(r=>r.playerId===currentUser.playerId)
+      : null;
+
+    // Member participate button
+    let memberBtn = '';
+    if(!isAdmin() && currentUser?.playerId) {
+      if(!myResponse) {
+        memberBtn = `<button class="action-btn" style="padding:5px 12px;font-size:10px;background:rgba(58,140,78,0.15);border-color:rgba(93,201,122,0.4);color:var(--green-light)" onclick="memberAcceptBoss(${b.id})">📷 Participar</button>`;
+      } else if(myResponse.confirmed) {
+        memberBtn = `<span style="font-family:'Cinzel',serif;font-size:10px;color:var(--green-light);padding:4px 10px;border:1px solid rgba(93,201,122,0.3);border-radius:4px">✔ DKP Concedido</span>`;
+      } else {
+        memberBtn = `<span style="font-family:'Cinzel',serif;font-size:10px;color:var(--gold);padding:4px 10px;border:1px solid rgba(201,146,42,0.3);border-radius:4px">⌛ Aguardando Admin</span>`;
+      }
+    }
+
+    // Responses summary
+    const accepted = (b.responses||[]).filter(r=>r.status==='accepted');
+    const confirmed = (b.responses||[]).filter(r=>r.confirmed);
+    const responsesSummary = accepted.length
+      ? `<div style="font-size:11px;color:var(--text-muted);margin-top:4px">${confirmed.length} confirmado${confirmed.length!==1?'s':''} · ${accepted.length-confirmed.length} pendente${(accepted.length-confirmed.length)!==1?'s':''}</div>`
+      : '';
+
+    // Admin code display
+    const codeDisplay = isAdmin() && b.code
+      ? `<div style="font-family:'Cinzel',serif;font-size:12px;color:var(--gold);margin-top:4px;letter-spacing:3px">🔑 ${b.code}</div>`
+      : '';
+
+    return `<div class="boss-card ${b.type==='epic'?'epic-boss':''}">
+      <div class="boss-icon">${b.icon||'☠'}</div>
+      <div class="boss-info">
+        <div class="boss-name">${b.name}</div>
+        <div class="boss-type-tag ${b.type==='epic'?'tag-epic':'tag-raid'}">${b.type==='epic'?'🌟 EPIC BOSS':'☠ RAID BOSS'}</div>
+        ${b.dkp?`<div style="font-family:'Cinzel',serif;font-size:11px;color:var(--gold-light);margin-top:3px">⚔ ${b.dkp} DKP</div>`:''}
+        ${b.note?`<div class="boss-note">${b.note}</div>`:''}
+        ${codeDisplay}
+        ${responsesSummary}
+      </div>
+      ${dt?`<div class="boss-dt">
+        <div class="boss-dt-date">${dt.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',year:'2-digit'})}</div>
+        <div class="boss-dt-time">${dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</div>
+      </div>`:`<div class="boss-dt" style="color:var(--text-dim)">Sem data</div>`}
+      ${cdown}
+      ${memberBtn}
+      ${isAdmin()?`<div class="boss-actions" style="flex-wrap:wrap;gap:4px">
+        <button class="action-btn" style="padding:4px 9px;font-size:9px" onclick="openEditBoss(${b.id})">✏ Editar</button>
+        <button class="action-btn" style="padding:4px 9px;font-size:9px;background:rgba(201,146,42,0.15);border-color:rgba(201,146,42,0.5);color:var(--gold)" onclick="generateBossCode(${b.id})">🔑 ${b.code?'Novo Código':'Gerar Código'}</button>
+        <button class="action-btn" style="padding:4px 9px;font-size:9px;background:rgba(42,92,140,0.15);border-color:rgba(90,156,217,0.4);color:var(--blue-light)" onclick="openAdminConfirm(${b.id})">👥 Confirmar (${accepted.length})</button>
+        <button class="action-btn danger" style="padding:4px 9px;font-size:9px" onclick="removeBoss(${b.id})">✕</button>
+      </div>`:''}
+    </div>`;
+  }).join('');
+
+  // Admin confirmation panel
+  renderAdminConfirmPanel();
+}
+
+function addBoss() {
+  const name = document.getElementById('nb-name').value.trim();
+  const type = document.getElementById('nb-type').value;
+  const icon = document.getElementById('nb-icon').value.trim()||'☠';
+  const date = document.getElementById('nb-date').value;
+  const time = document.getElementById('nb-time').value;
+  const dkp  = parseInt(document.getElementById('nb-dkp').value)||0;
+  const note = document.getElementById('nb-note').value.trim();
+  if(!name) { showToast('Digite o nome do boss!'); return; }
+  if(!state.bosses) state.bosses=[];
+  state.bosses.push({id:state.nextId++,name,type,icon,datetime:date&&time?`${date}T${time}`:null,dkp,note,responses:[]});
+  ['nb-name','nb-icon','nb-date','nb-time','nb-note'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('nb-dkp').value='10';
+  saveState(); renderAdmin(); showToast(`☠ ${name} adicionado à agenda!`);
+}
+
+function removeBoss(id) {
+  if(!isAdmin()) return;
+  if(!confirm('Remover este boss da agenda?')) return;
+  state.bosses = state.bosses.filter(b=>b.id!==id);
+  if(sb) {
+    sb.from('boss_responses').delete().eq('boss_id', id).then(()=>{}).catch(()=>{});
+    sb.from('bosses').delete().eq('id', id).then(({error})=>{ if(error) console.warn('delete boss:', error.message); });
+  }
+  saveState(); renderBosses(); showToast('Boss removido.');
+}
+
+function openEditBoss(id) {
+  const b = state.bosses.find(x=>x.id===id); if(!b) return;
+  document.getElementById('edit-boss-id').value   = id;
+  document.getElementById('edit-boss-name').value = b.name;
+  document.getElementById('edit-boss-type').value = b.type;
+  document.getElementById('edit-boss-icon').value = b.icon||'';
+  document.getElementById('edit-boss-note').value = b.note||'';
+  document.getElementById('edit-boss-dkp').value  = b.dkp||0;
+  if(b.datetime) {
+    const dt = new Date(b.datetime);
+    document.getElementById('edit-boss-date').value = dt.toISOString().split('T')[0];
+    document.getElementById('edit-boss-time').value = dt.toTimeString().slice(0,5);
+  } else {
+    document.getElementById('edit-boss-date').value='';
+    document.getElementById('edit-boss-time').value='';
+  }
+  document.getElementById('boss-edit-modal').classList.add('open');
+}
+
+function saveBossEdit() {
+  const id = parseInt(document.getElementById('edit-boss-id').value);
+  const b  = state.bosses.find(x=>x.id===id); if(!b) return;
+  b.name     = document.getElementById('edit-boss-name').value.trim();
+  b.type     = document.getElementById('edit-boss-type').value;
+  b.icon     = document.getElementById('edit-boss-icon').value.trim()||'☠';
+  b.note     = document.getElementById('edit-boss-note').value.trim();
+  b.dkp      = parseInt(document.getElementById('edit-boss-dkp').value)||0;
+  const date = document.getElementById('edit-boss-date').value;
+  const time = document.getElementById('edit-boss-time').value;
+  b.datetime = date&&time?`${date}T${time}`:null;
+  document.getElementById('boss-edit-modal').classList.remove('open');
+  saveState(); renderBosses(); showToast(`✔ ${b.name} atualizado!`);
+}
+
+/* ══════════════════════════════════
+   ADMIN
+══════════════════════════════════ */
+function renderAdmin() {
+  // hide admin-only sections from moderator
+  const adminOnly = isAdmin();
+  document.querySelectorAll('[data-admin-only]').forEach(el=>{ el.style.display = adminOnly ? '' : 'none'; });
+
+  // scope helper for moderator
+  const scope = isModerator() ? modCp() : null;
+  const visiblePlayers = scope
+    ? state.players.filter(p=>p.cp===scope)
+    : state.players;
+
+  // populate CP select on "Adicionar Membro"
+  const cpSel = document.getElementById('a-cp');
+  if(cpSel) {
+    const cps = (state.cps||[]);
+    const opts = ['<option value="">— Sem CP —</option>']
+      .concat(cps.map(c=>`<option value="${c.name}"${scope&&c.name===scope?' selected':''}>${c.name}${c.clan?' ('+c.clan+')':''}</option>`));
+    cpSel.innerHTML = opts.join('');
+    if(isModerator()) { cpSel.value = scope; cpSel.disabled = true; }
+    else cpSel.disabled = false;
+  }
+
+  // populate new-cp clan dropdown
+  const ncc = document.getElementById('new-cp-clan');
+  if(ncc) {
+    ncc.innerHTML = (state.clans||[]).length
+      ? state.clans.map(c=>`<option value="${c.name}">${c.name}</option>`).join('')
+      : '<option value="">(crie um clan)</option>';
+  }
+
+  // clans list
+  const cl = document.getElementById('clans-list');
+  if(cl) {
+    cl.innerHTML = (state.clans||[]).length
+      ? state.clans.map(c=>`<div class="admin-item-row" style="padding:5px 9px">
+          <span style="flex:1;font-size:13px">🏰 ${c.name}</span>
+          <button class="action-btn danger" style="padding:2px 7px;font-size:9px" onclick="removeClan('${c.name.replace(/'/g,"\\'")}')">✕</button>
+        </div>`).join('')
+      : '<div style="color:var(--text-dim);font-size:12px;font-style:italic">Nenhum clan</div>';
+  }
+
+  // cps list
+  const cpl = document.getElementById('cps-list');
+  if(cpl) {
+    cpl.innerHTML = (state.cps||[]).length
+      ? state.cps.map(c=>`<div class="admin-item-row" style="padding:5px 9px">
+          <span style="flex:1;font-size:13px">⚔ ${c.name} <span style="color:var(--text-muted);font-size:11px">${c.clan?'· '+c.clan:''}</span></span>
+          <button class="action-btn danger" style="padding:2px 7px;font-size:9px" onclick="removeCp('${c.name.replace(/'/g,"\\'")}')">✕</button>
+        </div>`).join('')
+      : '<div style="color:var(--text-dim);font-size:12px;font-style:italic">Nenhum CP</div>';
+  }
+
+  // participants checkboxes (filtered by scope for moderator)
+  document.getElementById('r-players').innerHTML = visiblePlayers.length
+    ? visiblePlayers.map(p=>`<label style="display:flex;align-items:center;gap:6px;padding:5px 10px;background:var(--bg-card);border-radius:4px;cursor:pointer;font-size:14px;border:1px solid var(--border)">
+        <input type="checkbox" id="rp-${p.id}" style="width:auto"> ${CLASS_EMOJI[p.cls]} ${p.name}${p.cp?' <span style=\"font-size:10px;color:var(--text-muted)\">['+p.cp+']</span>':''}</label>`).join('')
+    : `<span style="color:var(--text-dim)">${scope?'Nenhum player no CP '+scope:'Nenhum jogador cadastrado'}</span>`;
+
+  // auction item select
+  const aucSel = document.getElementById('auc-item');
+  aucSel.innerHTML = state.items.length
+    ? state.items.map(i=>`<option value="${i.id}">${i.grade?'['+i.grade+'] ':''}${i.name} — ${i.boss}</option>`).join('')
+    : '<option>Nenhum item</option>';
+
+  // items list (admin only — moderator não vê)
+  if(adminOnly) {
+    document.getElementById('admin-items-list').innerHTML = state.items.length
+      ? state.items.sort((a,b)=>(GRADE_ORDER[a.grade||'']||4)-(GRADE_ORDER[b.grade||'']||4)).map(item=>{
+          const inAuc = state.auctions.find(a=>a.item.id===item.id);
+          return `<div class="admin-item-row">
+            <span style="font-size:1.2rem">${item.icon||'🗡'}</span>
+            <span style="flex:1;font-size:13px;font-weight:600">${item.name}</span>
+            ${item.grade?gradeBadge(item.grade):''}
+            <span style="font-size:11px;color:var(--text-muted)">${item.type}</span>
+            <span style="font-size:11px;color:var(--crimson-light)">${item.boss}</span>
+            <span style="font-family:'Cinzel',serif;font-size:12px;color:var(--gold-light)">${item.cost} DKP</span>
+            ${inAuc?'<span style="font-family:\'Cinzel\',serif;font-size:9px;color:var(--green-light);border:1px solid rgba(93,201,122,0.3);padding:2px 6px;border-radius:2px">EM LEILÃO</span>':''}
+            <button class="action-btn danger" style="padding:3px 9px;font-size:9px" onclick="removeItem(${item.id})">✕</button>
+          </div>`;
+        }).join('')
+      : '<div class="empty-state" style="padding:1rem">Nenhum item cadastrado</div>';
+
+    document.getElementById('auc-queue').innerHTML = state.auctions.length
+      ? `<div style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;color:var(--text-muted);margin-bottom:4px">LEILÕES ATIVOS (${state.auctions.length})</div>`+
+        state.auctions.map(a=>`<div class="admin-item-row">
+          <span>${a.item.icon||'💎'}</span>
+          <span style="flex:1;font-size:13px">${a.item.name} ${gradeBadge(a.item.grade)}</span>
+          <span style="font-size:11px;color:var(--text-muted)">${a.bids.length} lances</span>
+          <button class="action-btn danger" style="padding:3px 9px;font-size:9px" onclick="cancelAuction(${a.id})">✕ Cancelar</button>
+        </div>`).join('')
+      : '';
+  }
+
+  // pending members (admin only)
+  if(adminOnly) {
+    const pending = state.pendingMembers||[];
+    document.getElementById('pending-members-list').innerHTML = pending.length
+      ? pending.map(m=>`<div class="admin-item-row" style="border-color:rgba(201,146,42,0.4)">
+          <span style="font-size:1.2rem">${CLASS_EMOJI[m.cls]||'👤'}</span>
+          <div style="flex:1">
+            <div style="font-family:'Cinzel',serif;font-size:13px;font-weight:600;color:var(--gold-light)">${m.charName}</div>
+            <div style="font-size:11px;color:var(--text-muted)">@${m.user} · ${m.cls}${m.clan?' · 🏰 '+m.clan:''}${m.cp?' · ⚔ CP: '+m.cp:''}${m.discord?' · Discord: '+m.discord:''}</div>
+            <div style="font-size:10px;color:var(--text-dim)">Cadastrado em: ${fmtDT(m.createdAt)}</div>
+          </div>
+          <button class="action-btn" style="padding:4px 12px;font-size:9px;background:rgba(58,140,78,0.2);border-color:rgba(93,201,122,0.4);color:var(--green-light)" onclick="approveMember(${m.id})">✔ Aprovar</button>
+          <button class="action-btn danger" style="padding:4px 9px;font-size:9px" onclick="rejectMember(${m.id})">✕ Recusar</button>
+        </div>`).join('')
+      : '<div style="color:var(--text-dim);font-size:13px;padding:.5rem;font-style:italic">Nenhum cadastro pendente</div>';
+
+    // approved/rejected members with role + CP controls
+    const cpsOpts = ['<option value="">— Sem CP —</option>'].concat((state.cps||[]).map(c=>`<option value="${c.name}">${c.name}</option>`)).join('');
+    const members = state.members||[];
+    document.getElementById('approved-members-list').innerHTML = members.length
+      ? members.map(m=>{
+          const isMod = m.role==='moderator';
+          const classOpts = Object.keys(CLASSES).map(c=>`<option value="${c}"${m.cls===c?' selected':''}>${CLASS_EMOJI[c]} ${c}</option>`).join('');
+          return `<div class="admin-item-row" style="flex-wrap:wrap">
+            <span style="font-size:1.1rem">${CLASS_EMOJI[m.cls]||'👤'}</span>
+            <div style="flex:1;min-width:160px">
+              <div style="font-family:'Cinzel',serif;font-size:12px;font-weight:600">${m.charName} <span style="font-size:10px;color:var(--text-muted)">@${m.user}</span></div>
+              <div style="font-size:11px;color:var(--text-muted)">${m.cls}${m.clan?' · 🏰 '+m.clan:''}${isMod?' · 🛡 Mod CP '+(m.modCp||'?'):''}</div>
+            </div>
+            <select onchange="setMemberClass(${m.id}, this.value)" title="Alterar classe do membro" style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:4px;padding:3px 6px;color:var(--text);font-size:11px">
+              ${classOpts}
+            </select>
+            <select onchange="setMemberCp(${m.id}, this.value)" title="CP do player vinculado" style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:4px;padding:3px 6px;color:var(--text);font-size:11px">
+              ${['<option value="">— CP do player —</option>'].concat((state.cps||[]).map(c=>{
+                const cur = (state.players.find(p=>p.id===m.playerId)?.cp)||'';
+                return `<option value="${c.name}"${cur===c.name?' selected':''}>${c.name}</option>`;
+              })).join('')}
+            </select>
+            <select onchange="setMemberRole(${m.id}, this.value)" style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:4px;padding:3px 6px;color:var(--text);font-size:11px">
+              <option value="member"${!isMod?' selected':''}>👤 Membro</option>
+              <option value="moderator"${isMod?' selected':''}>🛡 Moderador</option>
+            </select>
+            ${isMod?`<select onchange="setMemberModCp(${m.id}, this.value)" title="CP que o moderador gerencia" style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:4px;padding:3px 6px;color:var(--text);font-size:11px">
+              ${['<option value="">— CP —</option>'].concat((state.cps||[]).map(c=>`<option value="${c.name}"${m.modCp===c.name?' selected':''}>${c.name}</option>`)).join('')}
+            </select>`:''}
+            <span style="font-family:'Cinzel',serif;font-size:9px;padding:2px 7px;border-radius:2px;
+              ${m.status==='approved'?'background:rgba(58,140,78,0.15);color:var(--green-light);border:1px solid rgba(93,201,122,0.3)':'background:rgba(155,28,28,0.15);color:var(--crimson-light);border:1px solid rgba(217,64,64,0.3)'}">
+              ${m.status==='approved'?'✔':'✕'}
+            </span>
+            <button class="action-btn danger" style="padding:3px 9px;font-size:9px" onclick="removeMemberAccount(${m.id})">🗑</button>
+          </div>`;
+        }).join('')
+      : '<div style="color:var(--text-dim);font-size:13px;padding:.5rem;font-style:italic">Nenhum membro cadastrado ainda</div>';
+
+    // member logins
+    const allMembers = [...(state.members||[])].filter(m=>m.status==='approved');
+    const mlEl = document.getElementById('admin-member-logins');
+    if(mlEl) {
+      mlEl.innerHTML = allMembers.length
+        ? allMembers.map(m=>`<div class="admin-item-row">
+            <span style="font-size:1.1rem">${CLASS_EMOJI[m.cls]||'👤'}</span>
+            <div style="flex:1">
+              <div style="font-family:'Cinzel',serif;font-size:13px;font-weight:600;color:var(--gold-light)">${m.charName}</div>
+              <div style="font-size:12px;color:var(--text-muted)">Login: <strong style="color:var(--text)">${m.user}</strong> &nbsp;|&nbsp; Senha: <strong style="color:var(--text)">${m.pass}</strong></div>
+            </div>
+            <span style="font-size:11px;color:var(--text-muted)">${m.cls}</span>
+            <button class="action-btn" style="padding:4px 10px;font-size:9px" onclick="adminChangePass(${m.id})">🔑 Trocar Senha</button>
+            <button class="action-btn danger" style="padding:4px 9px;font-size:9px" onclick="removeMemberAccount(${m.id})">🗑</button>
+          </div>`).join('')
+        : '<div style="color:var(--text-dim);font-size:13px;padding:.5rem;font-style:italic">Nenhum login de membro criado ainda</div>';
+    }
+  }
+}
+
+/* ── Clans / CPs CRUD ── */
+function addClan() {
+  if(!isAdmin()) return;
+  const n = document.getElementById('new-clan-name').value.trim();
+  if(!n) { showToast('Digite o nome do clan!'); return; }
+  if((state.clans||[]).find(c=>c.name.toLowerCase()===n.toLowerCase())) { showToast('Clan já existe!'); return; }
+  state.clans = state.clans||[]; state.clans.push({name:n});
+  document.getElementById('new-clan-name').value='';
+  if(sb) sb.from('clans').upsert({name:n}).then(()=>{}).catch(()=>{});
+  saveState(); renderAdmin();
+  showToast(`🏰 Clan ${n} criado!`);
+}
+function removeClan(name) {
+  if(!isAdmin()) return;
+  if(!confirm(`Remover clan "${name}"? Os CPs vinculados também serão removidos.`)) return;
+  state.clans = (state.clans||[]).filter(c=>c.name!==name);
+  state.cps   = (state.cps||[]).filter(c=>c.clan!==name);
+  if(sb) sb.from('clans').delete().eq('name', name).then(({error})=>{ if(error) console.warn('del clan:',error.message); });
+  saveState(); renderAdmin();
+}
+function addCp() {
+  if(!isAdmin()) return;
+  const n = document.getElementById('new-cp-name').value.trim();
+  const c = document.getElementById('new-cp-clan').value;
+  if(!n) { showToast('Digite o nome do CP!'); return; }
+  if(!c) { showToast('Selecione o clan!'); return; }
+  if((state.cps||[]).find(x=>x.name.toLowerCase()===n.toLowerCase())) { showToast('CP já existe!'); return; }
+  state.cps = state.cps||[]; state.cps.push({name:n, clan:c});
+  document.getElementById('new-cp-name').value='';
+  if(sb) sb.from('cps').upsert({name:n, clan:c}).then(()=>{}).catch(()=>{});
+  saveState(); renderAdmin();
+  showToast(`⚔ CP ${n} criado!`);
+}
+function removeCp(name) {
+  if(!isAdmin()) return;
+  if(!confirm(`Remover CP "${name}"? Players e moderadores deste CP ficarão sem CP.`)) return;
+  state.cps = (state.cps||[]).filter(c=>c.name!==name);
+  state.players.forEach(p=>{ if(p.cp===name) p.cp=''; });
+  (state.members||[]).forEach(m=>{ if(m.modCp===name) m.modCp=''; });
+  if(sb) sb.from('cps').delete().eq('name', name).then(({error})=>{ if(error) console.warn('del cp:',error.message); });
+  saveState(); renderAdmin(); renderRanking();
+}
+function setMemberRole(id, role) {
+  if(!isAdmin()) return;
+  const m = (state.members||[]).find(x=>x.id===id); if(!m) return;
+  m.role = role;
+  if(role!=='moderator') m.modCp='';
+  saveState(); renderAdmin();
+  showToast(`${m.charName} agora é ${role==='moderator'?'🛡 Moderador':'👤 Membro'}`);
+}
+function setMemberModCp(id, cp) {
+  if(!isAdmin()) return;
+  const m = (state.members||[]).find(x=>x.id===id); if(!m) return;
+  m.modCp = cp;
+  saveState(); renderAdmin();
+}
+function setMemberCp(memberId, cp) {
+  if(!isAdmin()) return;
+  const m = (state.members||[]).find(x=>x.id===memberId); if(!m) return;
+  const p = state.players.find(x=>x.id===m.playerId);
+  if(!p) { showToast('Player não vinculado.'); return; }
+  p.cp = cp;
+  saveState(); renderAdmin(); renderRanking();
+}
+
+function setMemberClass(memberId, cls) {
+  if(!isAdmin()) return;
+  const m = (state.members||[]).find(x=>x.id===memberId); if(!m) return;
+  m.cls = cls;
+  // Atualiza também o player vinculado no ranking
+  const p = state.players.find(x=>x.id===m.playerId);
+  if(p) p.cls = cls;
+  saveState(); renderAdmin(); renderRanking();
+  showToast(`✔ Classe de ${m.charName} alterada para ${CLASS_EMOJI[cls]} ${cls}`);
+}
+
+function addPlayer() {
+  if(!isStaff()) { showToast('⛔ Acesso restrito.'); return; }
+  const name    = document.getElementById('a-name').value.trim();
+  const cls     = document.getElementById('a-class').value;
+  const dkp     = parseInt(document.getElementById('a-dkp').value)||0;
+  const user    = document.getElementById('a-user').value.trim();
+  const pass    = document.getElementById('a-pass').value.trim();
+  const discord = document.getElementById('a-discord').value.trim();
+  let   cp      = document.getElementById('a-cp')?.value || '';
+
+  if(!name) { showToast('Digite o nome do personagem!'); return; }
+  if(state.players.find(p=>p.name.toLowerCase()===name.toLowerCase())) { showToast('Personagem já existe!'); return; }
+
+  // Moderador: força CP para o CP dele
+  if(isModerator()) {
+    if(!modCp()) { showToast('Seu usuário não tem CP atribuído.'); return; }
+    cp = modCp();
+  }
+
+  // Validar login se preenchido
+  if(user || pass) {
+    if(!user) { showToast('Preencha o usuário de login!'); return; }
+    if(user.length<3) { showToast('Usuário precisa ter ao menos 3 caracteres!'); return; }
+    if(!pass || pass.length<4) { showToast('Senha precisa ter ao menos 4 caracteres!'); return; }
+    if(user.toLowerCase()===ADMIN_CRED.user.toLowerCase()) { showToast('Nome de usuário indisponível!'); return; }
+    const allAccounts = [...(state.members||[]), ...(state.pendingMembers||[])];
+    if(allAccounts.find(m=>m.user.toLowerCase()===user.toLowerCase())) { showToast('Este usuário já existe!'); return; }
+  }
+
+  // Criar personagem no ranking
+  const newId = state.nextId++;
+  state.players.push({id:newId, name, cls, dkp, spent:0, raids:0, cp});
+  if(dkp>0) addHistory('earn', newId, `Cadastrado com ${dkp} DKP iniciais`, dkp, currentUser.name);
+
+  // Criar conta de login se preenchido
+  if(user && pass) {
+    if(!state.members) state.members=[];
+    const newMember = {
+      id: state.nextId++,
+      user, pass,
+      charName: name,
+      cls, discord,
+      status: 'approved',
+      playerId: newId,
+      role: 'member',
+      createdAt: nowISO(),
+      approvedAt: nowISO(),
+      createdByAdmin: true
+    };
+    state.members.push(newMember);
+    showToast(`✔ ${name} adicionado! Login: "${user}" / Senha: "${pass}"`);
+  } else {
+    showToast(`✔ ${name} adicionado ao ranking${cp?' no CP '+cp:''}!`);
+  }
+
+  // Limpar campos
+  document.getElementById('a-name').value='';
+  document.getElementById('a-dkp').value='0';
+  document.getElementById('a-user').value='';
+  document.getElementById('a-pass').value='';
+  document.getElementById('a-discord').value='';
+
+  saveState(); renderAdmin(); renderStats(); renderRanking();
+}
+
+function registerRaid() {
+  if(!isStaff()) { showToast('⛔ Acesso restrito.'); return; }
+  const boss         = document.getElementById('r-boss').value;
+  const dkp          = parseInt(document.getElementById('r-dkp').value)||0;
+  const scope        = isModerator() ? modCp() : null;
+  const eligible     = scope ? state.players.filter(p=>p.cp===scope) : state.players;
+  const participants = eligible.filter(p=>document.getElementById('rp-'+p.id)?.checked).map(p=>p.id);
+  if(!participants.length) { showToast('Selecione ao menos um participante!'); return; }
+  participants.forEach(id=>{
+    const p=state.players.find(x=>x.id===id);
+    if(!p) return;
+    if(!canManagePlayer(p)) return; // dupla checagem
+    p.dkp+=dkp; p.raids++;
+    addHistory('earn',id,`Raid ${boss} — presença confirmada`,dkp,currentUser.name);
+  });
+  saveState(); renderAdmin(); renderStats();
+  showToast(`☠ Raid ${boss}! +${dkp} DKP para ${participants.length} membros${scope?' do CP '+scope:''}.`);
+}
+
+function addItem() {
+  const name   = document.getElementById('ni-name').value.trim();
+  const type   = document.getElementById('ni-type').value;
+  const grade  = document.getElementById('ni-grade').value;
+  const boss   = document.getElementById('ni-boss').value;
+  const rarity = document.getElementById('ni-rarity').value;
+  const cost   = parseInt(document.getElementById('ni-cost').value)||100;
+  if(!name) { showToast('Digite o nome do item!'); return; }
+  state.items.push({id:state.nextId++,name,type,grade,boss,rarity,cost,icon:ICON_MAP[type]||'🗡'});
+  document.getElementById('ni-name').value=''; document.getElementById('ni-cost').value='100';
+  saveState(); renderAdmin(); renderItems();
+  showToast(`➕ ${name} [Grau ${grade}] adicionado!`);
+}
+
+function startAuction() {
+  const itemId = parseInt(document.getElementById('auc-item').value);
+  const minBid = parseInt(document.getElementById('auc-min').value)||50;
+  const mins   = parseInt(document.getElementById('auc-time').value)||5;
+  const item   = state.items.find(x=>x.id===itemId);
+  if(!item) { showToast('Selecione um item!'); return; }
+  if(state.auctions.find(a=>a.item.id===itemId)) { showToast('Este item já está em leilão!'); return; }
+  const newAuc = {id:state.nextId++,item:JSON.parse(JSON.stringify(item)),minBid,endTime:Date.now()+mins*60000,bids:[]};
+  state.auctions.push(newAuc);
+  saveState(); renderAdmin(); renderLeilao();
+  showToast(`⚔ Leilão iniciado: ${item.name}!`);
+}
+
+/* ══════════════════════════════════
+   ADJUST / REMOVE PLAYER
+══════════════════════════════════ */
+function openAdjust(pid) {
+  const p = state.players.find(x=>x.id===pid); if(!p) return;
+  if(!canManagePlayer(p)) { showToast('⛔ Acesso restrito.'); return; }
+  const val = prompt(`Ajustar DKP de ${p.name}\nAtual: ${p.dkp} DKP\n\nDigite o valor (negativo para subtrair):`);
+  if(val===null) return;
+  const n = parseInt(val);
+  if(isNaN(n)) { showToast('Valor inválido!'); return; }
+  p.dkp = Math.max(0, p.dkp+n);
+  addHistory(n>0?'earn':'spend', pid, `Ajuste manual de DKP`, n, currentUser.name);
+  saveState(); renderStats(); renderRanking();
+  showToast(`DKP de ${p.name}: ${n>0?'+':''}${n}`);
+}
+
+function removePlayer(pid) {
+  if(!isAdmin()) { showToast('⛔ Acesso restrito.'); return; }
+  const p = state.players.find(x=>x.id===pid); if(!p) return;
+  if(!confirm(`Remover "${p.name}"? Esta ação não pode ser desfeita.`)) return;
+  state.players = state.players.filter(x=>x.id!==pid);
+  if(sb) {
+    sb.from('dkp_history').delete().eq('player_id', pid).then(()=>{}).catch(()=>{});
+    sb.from('boss_responses').delete().eq('player_id', pid).then(()=>{}).catch(()=>{});
+    sb.from('bids').delete().eq('player_id', pid).then(()=>{}).catch(()=>{});
+    sb.from('members').delete().eq('player_id', pid).then(()=>{}).catch(()=>{});
+    sb.from('players').delete().eq('id', pid).then(({error})=>{ if(error) console.warn('delete player:', error.message); });
+  }
+  saveState(); renderStats(); renderRanking(); showToast(`✕ ${p.name} removido.`);
+}
+
+/* ══════════════════════════════════
+   CADASTRO DE MEMBROS
+══════════════════════════════════ */
+function showRegister() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('register-screen').style.display = 'flex';
+  document.getElementById('reg-error').textContent = '';
+  // Popular dropdown de CPs
+  const cpSel = document.getElementById('reg-cp');
+  if(cpSel) {
+    const cps = state.cps||[];
+    if(!cps.length) {
+      cpSel.innerHTML = '<option value="">— Nenhum CP cadastrado —</option>';
+    } else {
+      cpSel.innerHTML = ['<option value="">— Selecione seu CP —</option>']
+        .concat(cps.map(c=>`<option value="${c.name}">${c.name}</option>`)).join('');
+    }
+  }
+}
+
+function showLogin() {
+  document.getElementById('register-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-error').textContent = '';
+}
+
+function setLoginTab(mode) {
+  loginMode = mode;
+  document.getElementById('lt-member').classList.toggle('active', mode==='member');
+  document.getElementById('lt-admin').classList.toggle('active',  mode==='admin');
+  document.getElementById('login-error').textContent = '';
+  document.getElementById('login-user').value = '';
+  document.getElementById('login-pass').value = '';
+  // show/hide register link only for member tab
+  const rl = document.getElementById('register-link-wrap');
+  if(rl) rl.style.display = mode==='member' ? '' : 'none';
+}
+
+function doRegister() {
+  const user    = document.getElementById('reg-user').value.trim();
+  const pass    = document.getElementById('reg-pass').value;
+  const pass2   = document.getElementById('reg-pass2').value;
+  const charName= document.getElementById('reg-char').value.trim();
+  const cls     = document.getElementById('reg-class').value;
+  const discord = document.getElementById('reg-discord').value.trim();
+  const cp      = document.getElementById('reg-cp')?.value || '';
+  const err     = document.getElementById('reg-error');
+  err.style.color = '';
+
+  if(!user)     { err.textContent='✕ Digite um nome de usuário.'; return; }
+  if(user.length<3) { err.textContent='✕ Usuário precisa ter ao menos 3 caracteres.'; return; }
+  if(!charName) { err.textContent='✕ Digite o nome do seu personagem.'; return; }
+  if(pass.length<4) { err.textContent='✕ Senha precisa ter ao menos 4 caracteres.'; return; }
+  if(pass!==pass2) { err.textContent='✕ As senhas não coincidem.'; return; }
+
+  // check duplicate
+  if(user.toLowerCase()===ADMIN_CRED.user.toLowerCase()) { err.textContent='✕ Nome de usuário indisponível.'; return; }
+  const allMembers = [...(state.members||[]), ...(state.pendingMembers||[])];
+  if(allMembers.find(m=>m.user.toLowerCase()===user.toLowerCase())) { err.textContent='✕ Este usuário já existe.'; return; }
+  if(allMembers.find(m=>m.charName.toLowerCase()===charName.toLowerCase())) { err.textContent='✕ Este nome de personagem já está cadastrado.'; return; }
+
+  if(!state.pendingMembers) state.pendingMembers=[];
+  const memberId = state.nextId++;
+
+  // Adicionar ao ranking imediatamente com o CP escolhido
+  const alreadyInRanking = state.players.find(p=>p.name.toLowerCase()===charName.toLowerCase());
+  let playerId;
+  if(!alreadyInRanking) {
+    playerId = state.nextId++;
+    state.players.push({id:playerId, name:charName, cls, dkp:0, spent:0, raids:0, cp});
+    // Salvar player no Supabase imediatamente
+    if(sb) {
+      sb.from('players').insert({
+        id: playerId, name: charName, cls, dkp: 0, spent: 0, raids: 0, cp: cp||null
+      }).then(({error})=>{ if(error) console.warn('insert player on register:', error.message); });
+    }
+  } else {
+    playerId = alreadyInRanking.id;
+    // Atualizar CP e classe se o player já existia
+    alreadyInRanking.cp = cp;
+    alreadyInRanking.cls = cls;
+    if(sb) {
+      sb.from('players').update({cp: cp||null, cls}).eq('id', playerId)
+        .then(({error})=>{ if(error) console.warn('update player cp on register:', error.message); });
+    }
+  }
+
+  state.pendingMembers.push({
+    id: memberId,
+    user, pass, charName, cls, discord, cp,
+    clan: (state.cps||[]).find(c=>c.name===cp)?.clan || '',
+    role:'member',
+    status:'pending',
+    playerId,
+    createdAt: nowISO()
+  });
+  saveState(); renderStats(); renderRanking();
+  err.style.color='var(--green-light)';
+  err.textContent='✔ Cadastro enviado! Aguarde a aprovação do Admin para acessar.';
+  setTimeout(()=>showLogin(), 2500);
+}
+
+function approveMember(id) {
+  if(!state.pendingMembers) return;
+  const idx = state.pendingMembers.findIndex(m=>m.id===id);
+  if(idx<0) return;
+  const m = state.pendingMembers[idx];
+  m.status='approved';
+  m.approvedAt = nowISO();
+  if(!state.members) state.members=[];
+  state.members.push(m);
+  state.pendingMembers.splice(idx,1);
+
+  // Player já foi criado no ranking ao se cadastrar — só vincular
+  const existingPlayer = state.players.find(p=>p.id===m.playerId) ||
+                         state.players.find(p=>p.name.toLowerCase()===m.charName.toLowerCase());
+  if(existingPlayer) {
+    m.playerId = existingPlayer.id;
+    // Garantir CP e classe atualizados
+    if(m.cp)  existingPlayer.cp  = m.cp;
+    if(m.cls) existingPlayer.cls = m.cls;
+    showToast(`✔ ${m.charName} aprovado! Acesso liberado.`);
+  } else {
+    // Fallback: criar player se por algum motivo não existir
+    const newPlayerId = state.nextId++;
+    m.playerId = newPlayerId;
+    state.players.push({id:newPlayerId, name:m.charName, cls:m.cls, dkp:0, spent:0, raids:0, cp:m.cp||''});
+    if(sb) sb.from('players').insert({id:newPlayerId, name:m.charName, cls:m.cls, dkp:0, spent:0, raids:0, cp:m.cp||null}).then(()=>{}).catch(()=>{});
+    showToast(`✔ ${m.charName} aprovado e adicionado ao ranking!`);
+  }
+  addHistory('earn', m.playerId, `Conta aprovada pelo Admin`, 0, currentUser.name);
+
+  saveState(); renderAdmin(); renderStats(); renderRanking();
+}
+
+function rejectMember(id) {
+  if(!state.pendingMembers) return;
+  const m = state.pendingMembers.find(x=>x.id===id);
+  if(!m) return;
+  if(!confirm(`Recusar cadastro de "${m.charName}"?`)) return;
+  m.status='rejected';
+  if(!state.members) state.members=[];
+  state.members.push(m);
+  state.pendingMembers = state.pendingMembers.filter(x=>x.id!==id);
+  saveState(); renderAdmin();
+  showToast(`✕ ${m.charName} recusado.`);
+}
+
+function adminChangePass(id) {
+  const m = (state.members||[]).find(x=>x.id===id);
+  if(!m) return;
+  const newPass = prompt(`Trocar senha de "${m.charName}" (@${m.user})\nDigite a nova senha (mínimo 4 caracteres):`);
+  if(newPass===null) return;
+  if(newPass.trim().length<4) { showToast('Senha precisa ter ao menos 4 caracteres!'); return; }
+  m.pass = newPass.trim();
+  saveState(); renderAdmin();
+  showToast(`🔑 Senha de ${m.charName} atualizada!`);
+}
+
+function removeMemberAccount(id) {
+  if(!isAdmin()) return;
+  const m = (state.members||[]).find(x=>x.id===id);
+  if(!m) return;
+  if(!confirm(`Remover conta de "${m.charName}" (${m.user})? O personagem no ranking não será removido.`)) return;
+  state.members = (state.members||[]).filter(x=>x.id!==id);
+  if(sb) sb.from('members').delete().eq('id', id).then(({error})=>{ if(error) console.warn('delete member:', error.message); });
+  saveState(); renderAdmin();
+  showToast(`✕ Conta de ${m.charName} removida.`);
+}
+
+/* ══════════════════════════════════
+   BOSS ALERT SYSTEM
+══════════════════════════════════ */
+let bossAlertInterval = null;
+let alertedBosses = new Set(); // ids já alertados nessa sessão
+let currentAlertBossId = null;
+
+function startBossAlertSystem() {
+  if(bossAlertInterval) clearInterval(bossAlertInterval);
+  bossAlertInterval = setInterval(checkBossAlerts, 30000); // checa a cada 30s
+  checkBossAlerts(); // checa imediatamente
+}
+
+function checkBossAlerts() {
+  if(!currentUser) return;
+  const now = new Date();
+  const ALERT_BEFORE = 5 * 60 * 1000; // 5 minutos antes
+
+  (state.bosses||[]).forEach(b=>{
+    if(!b.datetime) return;
+    const dt   = new Date(b.datetime);
+    const diff = dt - now;
+    const key  = `${b.id}-${b.datetime}`;
+
+    // Alertar entre 5min e 6min antes (janela de 1min para não repetir)
+    if(diff > 0 && diff <= ALERT_BEFORE && diff > ALERT_BEFORE - 60000 && !alertedBosses.has(key)) {
+      alertedBosses.add(key);
+      triggerBossAlert(b);
+    }
+  });
+}
+
+function triggerBossAlert(boss) {
+  currentAlertBossId = boss.id;
+
+  // Som de alerta
+  playAlertSound();
+
+  // Modal de alerta
+  document.getElementById('boss-alert-icon').textContent  = boss.icon||'☠';
+  document.getElementById('boss-alert-name').textContent  = boss.name;
+  document.getElementById('boss-alert-dkp').textContent   = boss.dkp ? `⚔ Vale ${boss.dkp} DKP` : '';
+  document.getElementById('boss-alert-time').textContent  =
+    `Nasce em: ${new Date(boss.datetime).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`;
+  document.getElementById('boss-alert-modal').classList.add('open');
+
+  // Notificação flutuante também
+  document.getElementById('boss-notif-icon').textContent = boss.icon||'☠';
+  document.getElementById('boss-notif-name').textContent = boss.name;
+  document.getElementById('boss-notif-mins').textContent = '⏰ Nasce em ~5 minutos!';
+  document.getElementById('boss-notif').style.display   = 'block';
+}
+
+function playAlertSound() {
+  try {
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    const playBeep = (freq, start, dur) => {
+      const osc  = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.frequency.value = freq;
+      osc.type = 'square';
+      gain.gain.setValueAtTime(0.3, ctx.currentTime+start);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+start+dur);
+      osc.start(ctx.currentTime+start);
+      osc.stop(ctx.currentTime+start+dur+0.05);
+    };
+    // Melodia de alerta: 3 beeps
+    playBeep(880, 0,    0.15);
+    playBeep(660, 0.2,  0.15);
+    playBeep(880, 0.4,  0.3);
+  } catch(e){}
+}
+
+function acceptBossAlert() {
+  const b = state.bosses.find(x=>x.id===currentAlertBossId);
+  document.getElementById('boss-alert-modal').classList.remove('open');
+  document.getElementById('boss-notif').style.display = 'none';
+  if(b && currentUser?.playerId) {
+    openParticipateModal(b.id);
+  }
+}
+
+function acceptBossAlertFromNotif() {
+  acceptBossAlert();
+}
+
+function dismissBossAlert() {
+  document.getElementById('boss-alert-modal').classList.remove('open');
+}
+
+function dismissBossNotif() {
+  document.getElementById('boss-notif').style.display = 'none';
+}
+
+function memberAcceptBoss(bossId) {
+  const b = state.bosses.find(x=>x.id===bossId);
+  if(!b) return;
+  if(!currentUser?.playerId) { showToast('Faça login com seu personagem!'); return; }
+  const existing = (b.responses||[]).find(r=>r.playerId===currentUser.playerId);
+  if(existing) { showToast('Você já confirmou presença neste boss!'); return; }
+  openParticipateModal(bossId);
+}
+
+function memberAcceptBossById(bossId) {
+  memberAcceptBoss(bossId);
+}
+
+let participateBossId = null;
+let participatePhotoB64 = null;
+
+function openParticipateModal(bossId) {
+  const b = state.bosses.find(x=>x.id===bossId); if(!b) return;
+  // Se o membro já confirmou presença, não pede código de novo
+  if(currentUser?.playerId) {
+    const already = (b.responses||[]).find(r=>r.playerId===currentUser.playerId);
+    if(already) {
+      showToast('✔ Você já confirmou presença neste boss!');
+      return;
+    }
+  }
+  participateBossId  = bossId;
+  participatePhotoB64 = null;
+  document.getElementById('part-boss-icon').textContent = b.icon||'☠';
+  document.getElementById('part-boss-name').textContent = b.name;
+  document.getElementById('part-boss-dkp').textContent  = b.dkp ? `⚔ Vale ${b.dkp} DKP` : '';
+  document.getElementById('part-code-input').value = '';
+  document.getElementById('part-photo-input').value = '';
+  document.getElementById('photo-preview-img').style.display = 'none';
+  document.getElementById('photo-preview-wrap').style.display = '';
+  document.getElementById('participate-modal').classList.add('open');
+}
+
+function handlePhotoSelect(event) {
+  const file = event.target.files[0];
+  if(file) loadPhotoFile(file);
+}
+function handlePhotoDrop(event) {
+  event.preventDefault();
+  document.getElementById('photo-drop-zone').style.borderColor = 'var(--border)';
+  const file = event.dataTransfer.files[0];
+  if(file && file.type.startsWith('image/')) loadPhotoFile(file);
+}
+function loadPhotoFile(file) {
+  if(file.size > 3*1024*1024) { showToast('Foto muito grande! Máx 3MB.'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    participatePhotoB64 = e.target.result;
+    document.getElementById('photo-preview-img').src = participatePhotoB64;
+    document.getElementById('photo-preview-img').style.display = 'block';
+    document.getElementById('photo-preview-wrap').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ── Comprime foto para no máximo ~200KB antes de salvar ── */
+function compressPhoto(base64, maxKB, callback) {
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.createElement('canvas');
+    let w = img.width, h = img.height;
+    const MAX = 1200;
+    if(w > MAX || h > MAX) {
+      if(w > h) { h = Math.round(h * MAX / w); w = MAX; }
+      else      { w = Math.round(w * MAX / h); h = MAX; }
+    }
+    canvas.width = w; canvas.height = h;
+    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+    let quality = 0.85;
+    let result  = canvas.toDataURL('image/jpeg', quality);
+    // Reduz qualidade até caber no limite
+    while(result.length > maxKB * 1024 && quality > 0.2) {
+      quality -= 0.1;
+      result = canvas.toDataURL('image/jpeg', quality);
+    }
+    callback(result);
+  };
+  img.src = base64;
+}
+
+function submitParticipation() {
+  const b = state.bosses.find(x=>x.id===participateBossId); if(!b) return;
+  const code  = document.getElementById('part-code-input').value.trim().toUpperCase();
+  const bCode = (b.code||'').toUpperCase();
+
+  if(!bCode)  { showToast('Este boss não tem código gerado ainda. Contate o Admin.'); return; }
+  if(!code)   { showToast('Digite o código de participação!'); return; }
+  if(code !== bCode) { showToast('❌ Código incorreto!'); return; }
+  if(!participatePhotoB64) { showToast('Envie uma foto/print do boss!'); return; }
+
+  const player = state.players.find(p=>p.id===currentUser.playerId);
+  if(!b.responses) b.responses=[];
+
+  function _doSave(photoData) {
+    // Evitar dupla confirmação (caso o botão seja clicado duas vezes)
+    if((b.responses||[]).find(r=>r.playerId===currentUser.playerId)) {
+      showToast('Você já confirmou presença neste boss!');
+      document.getElementById('participate-modal').classList.remove('open');
+      return;
+    }
+    b.responses.push({
+      playerId:   currentUser.playerId,
+      playerName: player?.name||currentUser.displayName,
+      status:     'accepted',
+      confirmed:  false,
+      photo:      photoData,
+      datetime:   nowISO()
+    });
+    document.getElementById('participate-modal').classList.remove('open');
+    saveState(); renderBosses();
+    showToast(`✔ Participação enviada em ${b.name}! Aguarde o Admin confirmar.`);
+  }
+
+  if(participatePhotoB64) {
+    compressPhoto(participatePhotoB64, 200, _doSave);
+  } else {
+    _doSave(null);
+  }
+}
+
+/* ── Admin gera código do boss ── */
+function generateBossCode(bossId) {
+  const b = state.bosses.find(x=>x.id===bossId); if(!b) return;
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for(let i=0;i<6;i++) code += chars[Math.floor(Math.random()*chars.length)];
+  b.code = code;
+  saveState(); renderBosses();
+  showToast(`🔑 Código gerado: ${code}`);
+}
+
+/* ── Admin confirmation panel ── */
+let adminConfirmBossId = null;
+
+function openAdminConfirm(bossId) {
+  adminConfirmBossId = bossId;
+  renderAdminConfirmPanel(true);
+  const el = document.getElementById('admin-boss-confirmations');
+  if(el) el.scrollIntoView({behavior:'smooth'});
+}
+
+function renderAdminConfirmPanel(forceShow) {
+  const el = document.getElementById('admin-boss-confirmations');
+  if(!el) return;
+  if(!isAdmin()) { el.style.display='none'; return; }
+
+  const bossesWithResponses = (state.bosses||[]).filter(b=>(b.responses||[]).length>0);
+  if(!bossesWithResponses.length && !forceShow) { el.style.display='none'; return; }
+
+  const targetBoss = adminConfirmBossId
+    ? state.bosses.find(x=>x.id===adminConfirmBossId)
+    : bossesWithResponses[0];
+
+  if(!targetBoss) { el.style.display='none'; return; }
+
+  el.style.display='block';
+  const responses = targetBoss.responses||[];
+
+  el.innerHTML = `<div style="background:var(--bg-card);border:1px solid var(--border-bright);border-radius:8px;padding:1.2rem">
+    <div style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:var(--gold);margin-bottom:1rem">
+      👥 CONFIRMAR PRESENÇA — ${targetBoss.icon||'☠'} ${targetBoss.name} ${targetBoss.dkp?`· ${targetBoss.dkp} DKP`:''}
+      ${targetBoss.code?`<span style="margin-left:12px;background:rgba(201,146,42,0.15);padding:2px 10px;border-radius:3px;border:1px solid rgba(201,146,42,0.4);letter-spacing:3px;font-size:12px">${targetBoss.code}</span>`:''}
+    </div>
+    ${responses.length===0
+      ? '<div style="color:var(--text-dim);font-size:13px;font-style:italic">Nenhum membro confirmou presença ainda.</div>'
+      : responses.map(r=>`
+        <div style="border:1px solid var(--border);border-radius:6px;padding:.8rem;margin-bottom:.6rem;background:var(--bg-hover)">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:${r.photo?'10px':'0'}">
+            <span style="flex:1;font-family:'Cinzel',serif;font-size:13px;color:var(--gold-light);font-weight:600">${r.playerName}</span>
+            <span style="font-size:11px;color:var(--text-muted)">${fmtDT(r.datetime)}</span>
+            <span style="font-size:11px;color:${r.confirmed?'var(--green-light)':'var(--text-muted)'}">
+              ${r.confirmed?'✔ DKP Concedido':'⌛ Pendente'}
+            </span>
+            ${!r.confirmed?`
+              <button class="action-btn" style="padding:4px 11px;font-size:9px;background:rgba(58,140,78,0.2);border-color:rgba(93,201,122,0.4);color:var(--green-light)"
+                onclick="adminConfirmMember(${targetBoss.id},'${r.playerName}',${r.playerId})">✔ Dar DKP</button>
+              <button class="action-btn danger" style="padding:4px 9px;font-size:9px"
+                onclick="adminRejectMemberBoss(${targetBoss.id},${r.playerId})">✕ Remover</button>
+            `:`<span style="font-family:'Cinzel',serif;font-size:9px;color:var(--green-light);padding:2px 8px;border:1px solid rgba(93,201,122,0.3);border-radius:3px">DKP ✔</span>`}
+          </div>
+          ${r.photo?`<div style="margin-top:6px">
+            <div style="font-size:10px;color:var(--text-muted);margin-bottom:4px;font-family:'Cinzel',serif;letter-spacing:1px">📷 PRINT DO MEMBRO:</div>
+            <img src="${r.photo}" style="max-width:100%;max-height:220px;border-radius:6px;border:1px solid var(--border);cursor:pointer" onclick="viewFullPhoto('${r.playerId}',${targetBoss.id})" title="Clique para ampliar"/>
+          </div>`:'<div style="font-size:11px;color:var(--text-dim);font-style:italic">Sem foto enviada</div>'}
+        </div>`).join('')}
+    ${bossesWithResponses.length>1?`<div style="margin-top:.8rem;display:flex;gap:6px;flex-wrap:wrap">
+      <span style="font-size:11px;color:var(--text-muted);align-self:center">Outros bosses:</span>
+      ${bossesWithResponses.filter(b=>b.id!==targetBoss.id).map(b=>`<button class="action-btn" style="padding:3px 10px;font-size:9px" onclick="openAdminConfirm(${b.id})">${b.icon||'☠'} ${b.name} (${(b.responses||[]).length})</button>`).join('')}
+    </div>`:''}
+  </div>`;
+}
+
+function viewFullPhoto(playerId, bossId) {
+  const b = state.bosses.find(x=>x.id===bossId); if(!b) return;
+  const r = (b.responses||[]).find(x=>x.playerId===parseInt(playerId)||x.playerId===playerId); if(!r||!r.photo) return;
+  const win = window.open();
+  win.document.write(`<html><body style="margin:0;background:#000;display:flex;align-items:center;justify-content:center;min-height:100vh">
+    <img src="${r.photo}" style="max-width:100%;max-height:100vh;object-fit:contain"/>
+  <!-- 
+=============================================================
+SQL SUPABASE — rode no SQL Editor do seu projeto Supabase
+=============================================================
+
+-- Tabela de leilões
+CREATE TABLE IF NOT EXISTS auctions (
+  id          BIGINT PRIMARY KEY,
+  item_id     BIGINT NOT NULL,
+  min_bid     INTEGER DEFAULT 0,
+  ends_at     TIMESTAMPTZ NOT NULL,
+  closed      BOOLEAN DEFAULT false,
+  created_at  TIMESTAMPTZ DEFAULT now()
+);
+
+-- Tabela de lances
+CREATE TABLE IF NOT EXISTS bids (
+  id          BIGINT PRIMARY KEY,
+  auction_id  BIGINT REFERENCES auctions(id) ON DELETE CASCADE,
+  player_id   BIGINT,
+  value       INTEGER NOT NULL,
+  created_at  TIMESTAMPTZ DEFAULT now()
+);
+
+-- Tabela de histórico de leilões (com closed_at OBRIGATÓRIO)
+CREATE TABLE IF NOT EXISTS auction_history (
+  id          BIGSERIAL PRIMARY KEY,
+  item_name   TEXT NOT NULL,
+  item_grade  TEXT DEFAULT '',
+  item_boss   TEXT DEFAULT '',
+  winner      TEXT NOT NULL,
+  dkp         INTEGER NOT NULL,
+  closed_at   TIMESTAMPTZ DEFAULT now(),
+  created_at  TIMESTAMPTZ DEFAULT now()
+);
+
+-- MIGRAÇÃO: adicionar closed_at se não existir
+DO $$ BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_name='auction_history' AND column_name='closed_at'
+  ) THEN
+    ALTER TABLE auction_history ADD COLUMN closed_at TIMESTAMPTZ DEFAULT now();
+    UPDATE auction_history SET closed_at = created_at WHERE closed_at IS NULL;
+  END IF;
+END $$;
+
+-- Habilitar Realtime nas tabelas necessárias
+ALTER PUBLICATION supabase_realtime ADD TABLE bids;
+ALTER PUBLICATION supabase_realtime ADD TABLE auctions;
+ALTER PUBLICATION supabase_realtime ADD TABLE players;
+ALTER PUBLICATION supabase_realtime ADD TABLE items;
+
+-- RLS: políticas abertas (ajuste conforme sua segurança)
+ALTER TABLE auctions       ENABLE ROW LEVEL SECURITY;
+ALTER TABLE bids           ENABLE ROW LEVEL SECURITY;
+ALTER TABLE auction_history ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY IF NOT EXISTS "allow_all_auctions"       ON auctions       FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY IF NOT EXISTS "allow_all_bids"           ON bids           FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY IF NOT EXISTS "allow_all_auction_history" ON auction_history FOR ALL USING (true) WITH CHECK (true);
+
+=============================================================
+-->
+</body></html>`);
+}
+
+function adminConfirmMember(bossId, playerName, playerId) {
+  const b = state.bosses.find(x=>x.id===bossId); if(!b) return;
+  const r = (b.responses||[]).find(x=>x.playerId===playerId); if(!r) return;
+  if(r.confirmed) { showToast('DKP já foi concedido!'); return; }
+  const p = state.players.find(x=>x.id===playerId); if(!p) return;
+  r.confirmed   = true;
+  r.confirmedAt = nowISO();
+  p.dkp += b.dkp||0;
+  addHistory('earn', playerId, `Presença confirmada: ${b.name} (${b.icon||'☠'})`, b.dkp||0, 'Admin');
+  saveState(); renderBosses(); renderAdminConfirmPanel(true); renderStats(); renderRanking();
+  showToast(`✔ ${playerName} recebeu ${b.dkp||0} DKP por ${b.name}!`);
+}
+
+function adminRejectMemberBoss(bossId, playerId) {
+  const b = state.bosses.find(x=>x.id===bossId); if(!b) return;
+  if(!confirm('Remover participação deste membro?')) return;
+  b.responses = (b.responses||[]).filter(r=>r.playerId!==playerId);
+  saveState(); renderBosses(); renderAdminConfirmPanel(true);
+  showToast('Participação removida.');
+}
+
+/* ──────────────────────────────────
+   REALTIME — atualiza lances sem F5
+──────────────────────────────────── */
+let realtimeChannel = null;
+
+function setupRealtime() {
+  if(!sb || !SUPABASE_CONFIGURED) return;
+  if(realtimeChannel) { sb.removeChannel(realtimeChannel); realtimeChannel = null; }
+
+  realtimeChannel = sb.channel('public:dkp-sync')
+    // ── NOVO LANCE ──
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'bids' }, async payload => {
+      const bid = payload.new;
+      const a = state.auctions.find(x=>x.id===bid.auction_id);
+      if(!a) return;
+      // Ignora se já existe bid com mesmo id
+      if(a.bids.find(b=>b.id===bid.id)) return;
+      let p = state.players.find(x=>x.id===bid.player_id);
+      let pname = p?.name;
+      if(!pname) {
+        try {
+          const { data } = await sb.from('players').select('name').eq('id', bid.player_id).maybeSingle();
+          pname = data?.name || '?';
+        } catch(e){ pname = '?'; }
+      }
+      const newBid = {
+        id: bid.id,
+        playerId: bid.player_id,
+        player: pname,
+        value: bid.value,
+        datetime: bid.created_at
+      };
+      // FIX: se já tem lance deste player, substitui; caso contrário adiciona
+      const existIdx = a.bids.findIndex(b=>b.playerId===bid.player_id);
+      if(existIdx >= 0) {
+        a.bids[existIdx] = newBid;
+      } else {
+        a.bids.push(newBid);
+      }
+      // Ordenar por valor crescente — top bid é o último
+      a.bids.sort((x,y)=>x.value-y.value);
+      const cardEl = document.getElementById('acard-'+bid.auction_id);
+      if(cardEl) { cardEl.outerHTML = buildAuctionCard(a); startAucCountdown(a.id); }
+      if(activeBidAuctionId===bid.auction_id) {
+        const topBid = a.bids[a.bids.length-1];
+        const cur = document.getElementById('bid-modal-cur');
+        const leader = document.getElementById('bid-modal-leader');
+        if(cur) cur.textContent = topBid.value.toLocaleString();
+        if(leader) leader.textContent = topBid.player;
+      }
+    })
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'bids' }, async payload => {
+      const bid = payload.new;
+      const a = state.auctions.find(x=>x.id===bid.auction_id);
+      if(!a) return;
+      let p = state.players.find(x=>x.id===bid.player_id);
+      let pname = p?.name;
+      if(!pname) {
+        try {
+          const { data } = await sb.from('players').select('name').eq('id', bid.player_id).maybeSingle();
+          pname = data?.name || '?';
+        } catch(e){ pname = '?'; }
+      }
+      const updBid = { id: bid.id, playerId: bid.player_id, player: pname, value: bid.value, datetime: bid.created_at };
+      const existIdx = a.bids.findIndex(b=>b.id===bid.id || b.playerId===bid.player_id);
+      if(existIdx >= 0) { a.bids[existIdx] = updBid; } else { a.bids.push(updBid); }
+      a.bids.sort((x,y)=>x.value-y.value);
+      const cardEl = document.getElementById('acard-'+bid.auction_id);
+      if(cardEl) { cardEl.outerHTML = buildAuctionCard(a); startAucCountdown(a.id); }
+    })
+    // ── NOVO LEILÃO (admin abriu em outra aba/cliente) ──
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'auctions' }, async payload => {
+      const r = payload.new;
+      if(state.auctions.find(x=>x.id===r.id)) return;
+      let item = state.items.find(i=>i.id===r.item_id);
+      if(!item) {
+        try { const { data } = await sb.from('items').select('*').eq('id', r.item_id).maybeSingle();
+          if(data) item = {id:data.id,name:data.name,type:data.type,boss:data.boss,rarity:data.rarity,grade:data.grade||'',cost:data.cost,icon:data.icon||'💎'};
+        } catch(e){}
+      }
+      state.auctions.push({
+        id: r.id,
+        item: item ? JSON.parse(JSON.stringify(item)) : {id:r.item_id,name:'?',rarity:'rare',boss:'?',type:'?',grade:'',cost:0,icon:'💎'},
+        minBid: r.min_bid,
+        endTime: new Date(r.ends_at).getTime(),
+        bids: []
+      });
+      saveStateLocal(); renderLeilao(); renderItems?.();
+    })
+    // ── LEILÃO REMOVIDO/CANCELADO ──
+    .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'auctions' }, payload => {
+      const id = payload.old?.id; if(!id) return;
+      const k='auc-'+id;
+      if(timerIntervals[k]) { clearInterval(timerIntervals[k]); delete timerIntervals[k]; }
+      state.auctions = state.auctions.filter(x=>x.id!==id);
+      saveStateLocal(); renderLeilao(); renderItems?.();
+    })
+    // ── PLAYER ATUALIZADO (DKP mudou em outro cliente) ──
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'players' }, payload => {
+      if(payload.eventType === 'DELETE') {
+        const id = payload.old?.id; if(!id) return;
+        state.players = state.players.filter(x=>x.id!==id);
+      } else {
+        const r = payload.new; if(!r) return;
+        const idx = state.players.findIndex(x=>x.id===r.id);
+        const mapped = {id:r.id,name:r.name,cls:r.cls,dkp:r.dkp,spent:r.spent,raids:r.raids,cp:r.cp||''};
+        if(idx>=0) state.players[idx] = mapped; else state.players.push(mapped);
+      }
+      saveStateLocal(); renderStats?.(); renderRanking?.();
+    })
+    // ── ITEM REMOVIDO ──
+    .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'items' }, payload => {
+      const id = payload.old?.id; if(!id) return;
+      state.items = state.items.filter(x=>x.id!==id);
+      saveStateLocal(); renderItems?.();
+    })
+    // ── NOVO LEILÃO ENCERRADO (auction_history INSERT) ──
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'auction_history' }, payload => {
+      const h = payload.new; if(!h) return;
+      // Evita duplicatas
+      if(state.leilaoHistory.find(x=>x.item===h.item_name && x.datetime===(h.closed_at||h.created_at))) return;
+      state.leilaoHistory.unshift({
+        item: h.item_name, grade: h.item_grade||'',
+        winner: h.winner, winnerId: h.winner_id||null,
+        dkp: h.dkp, boss: h.item_boss,
+        datetime: h.closed_at || h.created_at
+      });
+      saveStateLocal(); renderLeilao?.(); renderHistorico?.();
+    })
+    .subscribe();
+}
+
+
+
+function resetAllData() {
+  if(!confirm('⚠ Apagar TODOS os dados?\nEsta ação não pode ser desfeita!')) return;
+  Object.values(timerIntervals).forEach(clearInterval); timerIntervals={};
+  state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  saveState(); renderStats(); renderRanking(); renderAdmin();
+  showToast('✕ Todos os dados foram apagados.');
+}
+
+/* ══════════════════════════════════
+   INIT
+══════════════════════════════════ */
+/* ── INIT: carrega do Supabase e inicia ── */
+loadFromSupabase().then(()=>{
+  renderStats();
+  renderRanking();
+  // Restaurar sessão se o usuário recarregou a página
+  try {
+    const saved = sessionStorage.getItem('mkill_session');
+    if(saved) {
+      const user = JSON.parse(saved);
+      // Revalidar: admin sempre ok; membro precisa existir ainda
+      if(user.role === 'admin') {
+        enterApp(user);
+      } else {
+        const acc = (state.members||[]).find(m=>m.id===user.memberId);
+        if(acc && acc.status==='approved') {
+          enterApp(user);
+        } else {
+          sessionStorage.removeItem('mkill_session');
+        }
+      }
+    }
+  } catch(e) {
+    sessionStorage.removeItem('mkill_session');
+  }
+});
+</script>
+</body>
+</html>
