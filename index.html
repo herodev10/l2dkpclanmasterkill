@@ -1134,6 +1134,18 @@ async function saveState() {
   }
 }
 
+/* Converte uma linha da tabela "members" do Supabase pro formato usado no app.
+   Usada tanto no carregamento inicial quanto nas atualizações em tempo real. */
+function mapMemberRow(m) {
+  return {
+    id: m.id, user: m.user_name, pass: m.pass_hash,
+    charName: m.char_name, playerId: m.player_id,
+    status: m.status, cls: m.cls||'Duelist', discord: m.discord||'',
+    clan: m.clan||'', role: m.role||'member', modCp: m.mod_cp||'', cp: m.cp||'',
+    createdAt: m.created_at
+  };
+}
+
 /* ─── Carregar dados do Supabase ─── */
 async function loadFromSupabase() {
   showLoadingScreen(true);
@@ -1188,18 +1200,8 @@ async function loadFromSupabase() {
     }));
 
     // Map members
-    const approved = (members||[]).filter(m=>m.status==='approved').map(m=>({
-      id: m.id, user: m.user_name, pass: m.pass_hash,
-      charName: m.char_name, playerId: m.player_id,
-      status: m.status, cls: m.cls||'Duelist', discord: m.discord||'',
-      clan: m.clan||'', role: m.role||'member', modCp: m.mod_cp||'', cp: m.cp||''
-    }));
-    const pending = (members||[]).filter(m=>m.status==='pending').map(m=>({
-      id: m.id, user: m.user_name, pass: m.pass_hash,
-      charName: m.char_name, playerId: m.player_id,
-      status: m.status, cls: m.cls||'Duelist', discord: m.discord||'', createdAt: m.created_at,
-      clan: m.clan||'', role: m.role||'member', modCp: m.mod_cp||'', cp: m.cp||''
-    }));
+    const approved = (members||[]).filter(m=>m.status==='approved').map(mapMemberRow);
+    const pending = (members||[]).filter(m=>m.status==='pending').map(mapMemberRow);
     state.members = approved;
     state.pendingMembers = pending;
 
@@ -2606,28 +2608,12 @@ function doRegister() {
   if(!state.pendingMembers) state.pendingMembers=[];
   const memberId = state.nextId++;
 
-  // Adicionar ao ranking imediatamente com o CP escolhido
+  // IMPORTANTE: o personagem só entra no ranking quando o Admin aprovar
+  // o cadastro (em approveMember) — não criamos/mostramos nada aqui ainda.
+  // Se já existir um personagem com esse nome no ranking (ex: admin cadastrou
+  // manualmente antes), só guardamos o id pra vincular na hora da aprovação.
   const alreadyInRanking = state.players.find(p=>p.name.toLowerCase()===charName.toLowerCase());
-  let playerId;
-  if(!alreadyInRanking) {
-    playerId = state.nextId++;
-    state.players.push({id:playerId, name:charName, cls, dkp:0, spent:0, raids:0, cp});
-    // Salvar player no Supabase imediatamente
-    if(sb) {
-      sb.from('players').insert({
-        id: playerId, name: charName, cls, dkp: 0, spent: 0, raids: 0, cp: cp||null
-      }).then(({error})=>{ if(error) console.warn('insert player on register:', error.message); });
-    }
-  } else {
-    playerId = alreadyInRanking.id;
-    // Atualizar CP e classe se o player já existia
-    alreadyInRanking.cp = cp;
-    alreadyInRanking.cls = cls;
-    if(sb) {
-      sb.from('players').update({cp: cp||null, cls}).eq('id', playerId)
-        .then(({error})=>{ if(error) console.warn('update player cp on register:', error.message); });
-    }
-  }
+  const playerId = alreadyInRanking ? alreadyInRanking.id : null;
 
   state.pendingMembers.push({
     id: memberId,
@@ -2638,10 +2624,12 @@ function doRegister() {
     playerId,
     createdAt: nowISO()
   });
-  saveState(); renderStats(); renderRanking();
+  saveState();
   err.style.color='var(--green-light)';
   err.textContent='✔ Cadastro enviado! Aguarde a aprovação do Admin para acessar.';
-  setTimeout(()=>showLogin(), 2500);
+  // Guarda uma referência local pra avisar em tempo real quando for aprovado/recusado
+  try { localStorage.setItem('mkill_pending_reg', JSON.stringify({id:memberId, user, charName})); } catch(e){}
+  setTimeout(()=>{ showLogin(); checkPendingRegistration(); }, 2500);
 }
 
 function approveMember(id) {
@@ -3214,6 +3202,115 @@ function setupRealtime() {
       state.items = state.items.filter(x=>x.id!==id);
       saveStateLocal(); renderItems?.();
     })
+    // ── ITEM CRIADO/EDITADO (catálogo em tempo real) ──
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'items' }, payload => {
+      const r = payload.new; if(!r) return;
+      if(state.items.find(x=>x.id===r.id)) return;
+      state.items.push({id:r.id,name:r.name,type:r.type,boss:r.boss,rarity:r.rarity,grade:r.grade||'',cost:r.cost,icon:r.icon||'💎'});
+      saveStateLocal(); renderItems?.(); if(document.getElementById('tab-admin')?.classList.contains('active')) renderAdmin?.();
+    })
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'items' }, payload => {
+      const r = payload.new; if(!r) return;
+      const mapped = {id:r.id,name:r.name,type:r.type,boss:r.boss,rarity:r.rarity,grade:r.grade||'',cost:r.cost,icon:r.icon||'💎'};
+      const idx = state.items.findIndex(x=>x.id===r.id);
+      if(idx>=0) state.items[idx]=mapped; else state.items.push(mapped);
+      saveStateLocal(); renderItems?.(); if(document.getElementById('tab-admin')?.classList.contains('active')) renderAdmin?.();
+    })
+    // ── CADASTROS DE MEMBRO (novo pedido, aprovação, recusa) EM TEMPO REAL ──
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'members' }, payload => {
+      if(payload.eventType === 'DELETE') {
+        const id = payload.old?.id; if(!id) return;
+        state.members = (state.members||[]).filter(x=>x.id!==id);
+        state.pendingMembers = (state.pendingMembers||[]).filter(x=>x.id!==id);
+      } else {
+        const r = payload.new; if(!r) return;
+        const mapped = mapMemberRow(r);
+        const wasNewPending = payload.eventType==='INSERT' && mapped.status==='pending';
+        state.members = (state.members||[]).filter(x=>x.id!==mapped.id);
+        state.pendingMembers = (state.pendingMembers||[]).filter(x=>x.id!==mapped.id);
+        if(mapped.status==='approved') state.members.push(mapped);
+        else if(mapped.status==='pending') state.pendingMembers.push(mapped);
+        if(wasNewPending && isAdmin()) showToast(`📥 Novo cadastro pendente: ${mapped.charName}`);
+      }
+      saveStateLocal();
+      if(document.getElementById('tab-admin')?.classList.contains('active')) renderAdmin?.();
+      renderStats?.(); renderRanking?.();
+    })
+    // ── BOSSES / AGENDA EM TEMPO REAL ──
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'bosses' }, payload => {
+      if(payload.eventType === 'DELETE') {
+        const id = payload.old?.id; if(!id) return;
+        state.bosses = (state.bosses||[]).filter(x=>x.id!==id);
+      } else {
+        const b = payload.new; if(!b) return;
+        const dateStr = b.boss_date && b.boss_time ? b.boss_date+'T'+b.boss_time : null;
+        const idx = (state.bosses||[]).findIndex(x=>x.id===b.id);
+        const existing = idx>=0 ? state.bosses[idx] : null;
+        const mapped = {
+          id:b.id, name:b.name, type:b.type, icon:b.icon||'☠',
+          datetime: dateStr, dkp:b.dkp||0, note:b.note||'', code:b.code||'',
+          responses: existing?.responses || []
+        };
+        if(idx>=0) state.bosses[idx] = mapped; else state.bosses.push(mapped);
+      }
+      saveStateLocal();
+      if(document.getElementById('tab-bosses')?.classList.contains('active')) renderBosses?.();
+      if(document.getElementById('tab-admin')?.classList.contains('active')) renderAdmin?.();
+    })
+    // ── CONFIRMAÇÕES DE PRESENÇA NO BOSS EM TEMPO REAL ──
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'boss_responses' }, payload => {
+      const row = payload.new || payload.old; if(!row) return;
+      const b = (state.bosses||[]).find(x=>x.id===row.boss_id); if(!b) return;
+      if(!b.responses) b.responses = [];
+      if(payload.eventType === 'DELETE') {
+        b.responses = b.responses.filter(r=>r.playerId!==row.player_id);
+      } else {
+        const mapped = {
+          playerId: row.player_id, playerName: row.player_name||'',
+          photo: row.photo_url, confirmed: row.confirmed||false,
+          confirmedAt: row.confirmed_at, status:'accepted', datetime: row.created_at
+        };
+        const idx = b.responses.findIndex(r=>r.playerId===row.player_id);
+        if(idx>=0) b.responses[idx] = mapped; else b.responses.push(mapped);
+      }
+      saveStateLocal();
+      if(document.getElementById('tab-bosses')?.classList.contains('active')) renderBosses?.();
+      renderAdminConfirmPanel?.();
+    })
+    // ── CLÃS E CPs EM TEMPO REAL ──
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'clans' }, payload => {
+      if(payload.eventType === 'DELETE') {
+        const n = payload.old?.name; if(!n) return;
+        state.clans = (state.clans||[]).filter(c=>c.name!==n);
+      } else {
+        const r = payload.new; if(!r) return;
+        if(!(state.clans||[]).find(c=>c.name===r.name)) state.clans = [...(state.clans||[]), {name:r.name}];
+      }
+      saveStateLocal(); if(document.getElementById('tab-admin')?.classList.contains('active')) renderAdmin?.();
+    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'cps' }, payload => {
+      if(payload.eventType === 'DELETE') {
+        const n = payload.old?.name; if(!n) return;
+        state.cps = (state.cps||[]).filter(c=>c.name!==n);
+      } else {
+        const r = payload.new; if(!r) return;
+        const mapped = {name:r.name, clan:r.clan||''};
+        const idx = (state.cps||[]).findIndex(c=>c.name===r.name);
+        if(idx>=0) state.cps[idx] = mapped; else state.cps.push(mapped);
+      }
+      saveStateLocal(); if(document.getElementById('tab-admin')?.classList.contains('active')) renderAdmin?.();
+      renderRanking?.();
+    })
+    // ── HISTÓRICO DE DKP EM TEMPO REAL ──
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'dkp_history' }, payload => {
+      const h = payload.new; if(!h) return;
+      if((state.history||[]).find(x=>x.id===h.id)) return;
+      state.history = state.history || [];
+      state.history.unshift({ id:h.id, type:h.type, player:h.player_id, text:h.text, points:h.points, by:h.by_who, datetime:h.created_at, _saved:true });
+      saveStateLocal();
+      if(document.getElementById('tab-historico')?.classList.contains('active')) renderHistorico?.();
+      renderStats?.();
+    })
     // ── NOVO LEILÃO ENCERRADO (auction_history INSERT) ──
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'auction_history' }, payload => {
       const h = payload.new; if(!h) return;
@@ -3232,6 +3329,57 @@ function setupRealtime() {
 
 
 
+/* ══════════════════════════════════
+   AVISO DE APROVAÇÃO DE CADASTRO EM TEMPO REAL
+   Depois que alguém se cadastra, guardamos uma referência local (localStorage).
+   Ao voltar pra tela de login (ou reabrir o site depois), verificamos o status
+   direto no banco e também escutamos em tempo real — assim, quando o Admin
+   aprovar (ou recusar), a pessoa é avisada na hora, sem precisar dar F5.
+══════════════════════════════════ */
+let pendingRegChannel = null;
+
+async function checkPendingRegistration() {
+  let marker;
+  try { marker = JSON.parse(localStorage.getItem('mkill_pending_reg')||'null'); } catch(e){ marker = null; }
+  if(!marker || !marker.id || !sb) return;
+
+  const el = document.getElementById('login-error');
+
+  const clearWatch = () => {
+    try { localStorage.removeItem('mkill_pending_reg'); } catch(e){}
+    if(pendingRegChannel) { sb.removeChannel(pendingRegChannel); pendingRegChannel = null; }
+  };
+  const showApproved = () => {
+    if(el) { el.style.color='var(--green-light)'; el.textContent = `✔ Cadastro de "${marker.charName}" aprovado! Você já pode entrar.`; }
+    const userInput = document.getElementById('login-user');
+    if(userInput) userInput.value = marker.user;
+    showToast(`✔ Cadastro de ${marker.charName} aprovado! Já pode entrar.`);
+    clearWatch();
+  };
+  const showRejected = () => {
+    if(el) { el.style.color=''; el.textContent = `✕ O cadastro de "${marker.charName}" foi recusado pelo Admin.`; }
+    clearWatch();
+  };
+
+  // Checagem imediata (cobre o caso de ter sido aprovado enquanto a aba estava fechada)
+  try {
+    const { data } = await sb.from('members').select('status').eq('id', marker.id).maybeSingle();
+    if(data?.status==='approved') { showApproved(); return; }
+    if(data?.status==='rejected') { showRejected(); return; }
+    if(!data) { clearWatch(); return; }
+  } catch(e) { return; }
+
+  // Ainda pendente — escuta em tempo real enquanto a pessoa espera na tela de login
+  if(pendingRegChannel) { sb.removeChannel(pendingRegChannel); }
+  pendingRegChannel = sb.channel('pending-reg-'+marker.id)
+    .on('postgres_changes', { event:'UPDATE', schema:'public', table:'members', filter:`id=eq.${marker.id}` }, payload => {
+      const r = payload.new;
+      if(r?.status==='approved') showApproved();
+      else if(r?.status==='rejected') showRejected();
+    })
+    .subscribe();
+}
+
 function resetAllData() {
   if(!confirm('⚠ Apagar TODOS os dados?\nEsta ação não pode ser desfeita!')) return;
   Object.values(timerIntervals).forEach(clearInterval); timerIntervals={};
@@ -3247,6 +3395,7 @@ function resetAllData() {
 loadFromSupabase().then(async ()=>{
   renderStats();
   renderRanking();
+  checkPendingRegistration();
   // Restaurar sessão se o usuário recarregou a página
   try {
     // Admin: só reentra se o Supabase Auth ainda tiver uma sessão válida
