@@ -184,6 +184,8 @@ td{padding:.75rem 1rem;vertical-align:middle;}
 .login-box{background:var(--bg-panel);border:1px solid var(--border-bright);border-radius:12px;padding:2.2rem 1.8rem;width:100%;max-width:390px;text-align:center;position:relative;overflow:hidden;}
 .login-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(to right,transparent,var(--gold),transparent);}
 .login-emblem{font-size:2.8rem;display:block;margin-bottom:.4rem;}
+.mk-logo{display:flex;justify-content:center;margin-bottom:.3rem;filter:drop-shadow(0 0 14px rgba(201,146,42,0.35));}
+.header-logo{display:flex;justify-content:center;margin-bottom:.3rem;filter:drop-shadow(0 0 18px rgba(201,146,42,0.35));}
 .login-title{font-family:'Cinzel',serif;font-size:1.3rem;font-weight:700;color:var(--gold-light);}
 .login-sub{font-size:13px;color:var(--text-muted);margin-bottom:1.8rem;font-style:italic;}
 .login-tabs{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:1.3rem;}
@@ -227,7 +229,20 @@ td{padding:.75rem 1rem;vertical-align:middle;}
 <!-- ═══ LOGIN ═══ -->
 <div id="login-screen">
   <div class="login-box">
-    <span class="login-emblem">⚔</span>
+    <div class="mk-logo" aria-label="L2 DKP MasterKiLL">
+      <svg viewBox="0 0 120 120" width="88" height="88" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="mkGoldLog" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f0c060"/><stop offset="1" stop-color="#7a5510"/>
+          </linearGradient>
+        </defs>
+        <polygon points="60,4 112,26 112,68 60,116 8,68 8,26" fill="#12100e" stroke="url(#mkGoldLog)" stroke-width="3"/>
+        <polygon points="60,14 104,32 104,64 60,104 16,64 16,32" fill="none" stroke="#9b1c1c" stroke-width="1.5" opacity=".55"/>
+        <text x="60" y="58" text-anchor="middle" font-family="Cinzel,serif" font-weight="900" font-size="30" fill="url(#mkGoldLog)">L2</text>
+        <text x="60" y="86" text-anchor="middle" font-family="Cinzel,serif" font-weight="700" font-size="13" letter-spacing="2" fill="#e8dcc8">DKP</text>
+        <path d="M30 30 L38 22 M90 30 L82 22" stroke="#c9922a" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
     <div class="login-title">Clan MasterKiLL</div>
     <div class="login-sub">Dragon Knight Points — Lineage II</div>
     <div class="login-tabs">
@@ -271,18 +286,7 @@ td{padding:.75rem 1rem;vertical-align:middle;}
       </div>
       <div class="login-field" style="margin-bottom:0">
         <label>Classe</label>
-        <select id="reg-class" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:5px;padding:10px 13px;color:var(--text);font-family:'Crimson Pro',serif;font-size:15px;outline:none;">
-          <option value="Tank">🛡 Tank</option>
-          <option value="Healer">✚ Healer</option>
-          <option value="DPS">⚔ DPS</option>
-          <option value="Mage">🔮 Mage</option>
-          <option value="Support">🎵 Support</option>
-        
-          <option value="OverLord">👑 OverLord</option>
-          <option value="Archer">🏹 Archer</option>
-          <option value="WarLord">⚒ WarLord</option>
-          <option value="Melee">🗡 Melee</option>
-        </select>
+        <select id="reg-class" style="width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:5px;padding:10px 13px;color:var(--text);font-family:'Crimson Pro',serif;font-size:15px;outline:none;"></select>
       </div>
       <div class="login-field" style="margin-bottom:0">
         <label>Discord (opcional)</label>
@@ -316,6 +320,15 @@ td{padding:.75rem 1rem;vertical-align:middle;}
   </div>
 
   <div class="header">
+    <div class="header-logo">
+      <svg viewBox="0 0 120 120" width="64" height="64" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="60,4 112,26 112,68 60,116 8,68 8,26" fill="#12100e" stroke="#c9922a" stroke-width="3"/>
+        <polygon points="60,14 104,32 104,64 60,104 16,64 16,32" fill="none" stroke="#9b1c1c" stroke-width="1.5" opacity=".55"/>
+        <text x="60" y="58" text-anchor="middle" font-family="Cinzel,serif" font-weight="900" font-size="30" fill="#f0c060">L2</text>
+        <text x="60" y="86" text-anchor="middle" font-family="Cinzel,serif" font-weight="700" font-size="13" letter-spacing="2" fill="#e8dcc8">DKP</text>
+        <path d="M30 30 L38 22 M90 30 L82 22" stroke="#c9922a" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
     <div class="header-badge">⚔ Clan MasterKiLL ⚔</div>
     <h1>Dragon Knight Points</h1>
     <p class="header-sub">Lineage II — Sistema Oficial de DKP</p>
@@ -339,7 +352,6 @@ td{padding:.75rem 1rem;vertical-align:middle;}
         <input class="search-input" id="search-player" placeholder="Buscar personagem..." oninput="renderRanking()">
         <select class="pill-select" id="filter-class" onchange="renderRanking()">
           <option value="">Todas as Classes</option>
-          <option>Tank</option><option>Healer</option><option>DPS</option><option>Mage</option><option>Support</option><option>OverLord</option><option>Archer</option><option>WarLord</option><option>Melee</option>
         </select>
         <select class="pill-select" id="filter-cp" onchange="renderRanking()">
           <option value="">Todos os CPs</option>
@@ -435,7 +447,7 @@ td{padding:.75rem 1rem;vertical-align:middle;}
       <div class="form-grid">
         <div class="form-group"><label>Nome do Personagem</label><input id="a-name" placeholder="Ex: DragonSlayer"/></div>
         <div class="form-group"><label>Classe</label>
-          <select id="a-class"><option>Tank</option><option>Healer</option><option>DPS</option><option>Mage</option><option>Support</option><option>OverLord</option><option>Archer</option><option>WarLord</option><option>Melee</option></select>
+          <select id="a-class"></select>
         </div>
         <div class="form-group"><label>DKP Inicial</label><input id="a-dkp" type="number" value="0"/></div>
         <div class="form-group"><label>Usuário de Login</label><input id="a-user" placeholder="Ex: dragonslayer"/></div>
@@ -665,10 +677,72 @@ td{padding:.75rem 1rem;vertical-align:middle;}
 
 <script>
 /* ══════════════════════════════════
+   AVISO SOBRE F12 / DEVTOOLS
+   Não existe forma de "bloquear" de verdade o F12 ou o Inspecionar
+   Elemento — qualquer navegador permite reabrir o DevTools por outro
+   caminho (menu, extensões, um navegador diferente, etc), então
+   qualquer script que tente impedir isso é só um incômodo cosmético,
+   não é segurança de verdade. A proteção real é NÃO colocar segredos
+   (senhas, chaves privadas) no código do site — é isso que foi
+   corrigido acima com o login de admin via Supabase Auth.
+   Mesmo assim, como foi pedido, aqui vai um bloqueio "de cortesia"
+   só para desencorajar cliques casuais — ele não impede ninguém
+   que realmente queira abrir o DevTools.
+══════════════════════════════════ */
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+  const k = e.key?.toUpperCase();
+  if(k==='F12') e.preventDefault();
+  if(e.ctrlKey && e.shiftKey && (k==='I'||k==='J'||k==='C')) e.preventDefault();
+  if(e.ctrlKey && k==='U') e.preventDefault();
+});
+
+/* ══════════════════════════════════
    CONSTANTES E CREDENCIAIS
 ══════════════════════════════════ */
-const CLASSES = {Tank:'tank',Healer:'healer',DPS:'dps',Mage:'mage',Support:'support',OverLord:'overlord',Archer:'archer',WarLord:'warlord',Melee:'melee'};
-const CLASS_EMOJI = {Tank:'🛡',Healer:'✚',DPS:'⚔',Mage:'🔮',Support:'🎵',OverLord:'👑',Archer:'🏹',WarLord:'⚒',Melee:'🗡'};
+/* ══════════════════════════════════
+   CLASSES COMPLETAS DE LINEAGE II
+   Todas as 3ªs ocupações (classes finais), organizadas por raça.
+   O valor mapeia para uma das 9 cores de badge já existentes
+   (tank/healer/dps/mage/support/overlord/archer/warlord/melee).
+══════════════════════════════════ */
+const CLASS_GROUPS = {
+  'Humano':      ['Duelist','Dreadnought','Warsmith','Bishop','Cardinal','Hierophant','Archmage','Soultaker','Arcana Lord'],
+  'Elfo':        ["Eva's Templar",'Sword Muse','Wind Rider',"Eva's Saint",'Mystic Muse','Elemental Master'],
+  'Elfo Negro':  ['Shillien Templar','Ghost Hunter','Spectral Dancer','Shillien Saint','Storm Screamer','Spectral Master'],
+  'Orc':         ['Titan','Grand Khavatari','Dominator','Doomcryer'],
+  'Anão':        ['Fortune Seeker','Maestro'],
+};
+const CLASSES = {
+  'Duelist':'melee','Dreadnought':'warlord','Warsmith':'support',
+  'Bishop':'healer','Cardinal':'healer','Hierophant':'healer',
+  'Archmage':'mage','Soultaker':'mage','Arcana Lord':'mage',
+  "Eva's Templar":'tank','Sword Muse':'support','Wind Rider':'archer',
+  "Eva's Saint":'healer','Mystic Muse':'mage','Elemental Master':'mage',
+  'Shillien Templar':'tank','Ghost Hunter':'dps','Spectral Dancer':'support',
+  'Shillien Saint':'healer','Storm Screamer':'mage','Spectral Master':'mage',
+  'Titan':'warlord','Grand Khavatari':'melee','Dominator':'overlord','Doomcryer':'support',
+  'Fortune Seeker':'dps','Maestro':'support',
+};
+const CLASS_EMOJI = {
+  'Duelist':'🤺','Dreadnought':'🪓','Warsmith':'🔨',
+  'Bishop':'✝️','Cardinal':'⛪','Hierophant':'📖',
+  'Archmage':'🔥','Soultaker':'💀','Arcana Lord':'🌀',
+  "Eva's Templar":'🛡️','Sword Muse':'🎻','Wind Rider':'🏹',
+  "Eva's Saint":'✨','Mystic Muse':'🔮','Elemental Master':'🌪️',
+  'Shillien Templar':'🖤','Ghost Hunter':'👻','Spectral Dancer':'💃',
+  'Shillien Saint':'🌑','Storm Screamer':'⚡','Spectral Master':'🌫️',
+  'Titan':'💪','Grand Khavatari':'👊','Dominator':'👑','Doomcryer':'📯',
+  'Fortune Seeker':'🎲','Maestro':'⚒️',
+};
+/* Gera o HTML de um <select> de classes agrupado por raça */
+function classSelectOptions(selected) {
+  return Object.entries(CLASS_GROUPS).map(([race, classes])=>
+    `<optgroup label="${race}">${classes.map(c=>
+      `<option value="${c}"${c===selected?' selected':''}>${CLASS_EMOJI[c]} ${c}</option>`
+    ).join('')}</optgroup>`
+  ).join('');
+}
 const ICON_MAP = {Arma:'⚔',Armadura:'🛡',Joia:'💍',Talismã:'🔮',Acessório:'📿'};
 const GRADE_ORDER = {S:0,A:1,B:2,C:3,'':4};
 
@@ -693,7 +767,7 @@ CREATE TABLE IF NOT EXISTS cps (
 CREATE TABLE IF NOT EXISTS players (
   id     BIGINT PRIMARY KEY,
   name   TEXT NOT NULL,
-  cls    TEXT NOT NULL DEFAULT 'DPS',
+  cls    TEXT NOT NULL DEFAULT 'Duelist',
   dkp    INTEGER NOT NULL DEFAULT 0,
   spent  INTEGER NOT NULL DEFAULT 0,
   raids  INTEGER NOT NULL DEFAULT 0,
@@ -712,7 +786,7 @@ CREATE TABLE IF NOT EXISTS members (
   role        TEXT NOT NULL DEFAULT 'member',
   mod_cp      TEXT REFERENCES cps(name) ON DELETE SET NULL,
   discord     TEXT DEFAULT '',
-  cls         TEXT DEFAULT 'DPS',
+  cls         TEXT DEFAULT 'Duelist',
   created_at  TIMESTAMPTZ DEFAULT now(),
   approved_at TIMESTAMPTZ
 );
@@ -838,13 +912,24 @@ CREATE POLICY IF NOT EXISTS "allow_all" ON bids           FOR ALL USING (true) W
 CREATE POLICY IF NOT EXISTS "allow_all" ON auction_history FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY IF NOT EXISTS "allow_all" ON dkp_history    FOR ALL USING (true) WITH CHECK (true);
 
+-- ═══════════════════════════════════
+-- IMPORTANTE — SEGURANÇA DO LOGIN DE ADMIN
+-- ═══════════════════════════════════
+-- Este site NÃO tem mais senha de admin escrita no código.
+-- Rode também a SEÇÃO 12 do arquivo masterkill_dkp_schema.sql
+-- (tabela "admins" + Supabase Auth) para criar o acesso de admin.
+-- Resumo rápido:
+--   1) Supabase → Authentication → Users → Add user (email + senha do admin)
+--   2) SQL Editor → INSERT INTO admins (email) VALUES ('seu-email@aqui.com');
+-- Sem isso, a aba Admin do login não vai funcionar.
+
 ══════════════════════════════════ */
 
 /* ══════════════════════════════════
    SUPABASE CONFIG — substitua pelos seus valores
 ══════════════════════════════════ */
-const SUPABASE_URL = 'https://ctfyscolsqfarfzapgna.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN0ZnlzY29sc3FmYXJmemFwZ25hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk3Mjk4NDAsImV4cCI6MjA5NTMwNTg0MH0.Putdt8dd5gC26tGIUuCmAnL2AqfYOm6WtEYwEo5zkiQ';
+const SUPABASE_URL = 'https://nafsryvhohywwjvgmmyg.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5hZnNyeXZob2h5d3dqdmdtbXlnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgwNTE0MTUsImV4cCI6MjEwMzYyNzQxNX0.uXZHQpJo_PPCMT7X2PXGJNdbDW5jJBVnXt33aMTQo5s';
 const SUPABASE_CONFIGURED = SUPABASE_URL.startsWith('https://') && SUPABASE_KEY.length > 20;
 const sb = SUPABASE_CONFIGURED
   ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
@@ -854,7 +939,12 @@ if(!SUPABASE_CONFIGURED) {
   console.warn('[DKP] Supabase NÃO configurado. Dados salvos apenas localmente (localStorage). Preencha SUPABASE_URL e SUPABASE_KEY no topo do script.');
 }
 
-const ADMIN_CRED = {user:'admin', pass:'dkpmasterkill2026'};
+/* SEGURANÇA: não existe mais senha de admin fixa no código-fonte.
+   O login de admin agora usa o Supabase Auth (e-mail + senha), validado
+   pelo servidor do Supabase — a senha nunca fica visível no HTML/JS
+   nem é exportada pelo F12. Veja como criar a conta de admin no final
+   deste arquivo / no README que acompanha este site. */
+const ADMIN_TABLE = 'admins'; // tabela que lista quais e-mails autenticados podem agir como admin
 /* Guard p/ evitar finalizar o mesmo leilão duas vezes na mesma sessão */
 const finalizedAuctionIds = new Set();
 
@@ -965,7 +1055,7 @@ async function saveState() {
         clan: m.clan||null,
         role: m.role||'member',
         mod_cp: m.modCp||null,
-        cls: m.cls||'DPS',
+        cls: m.cls||'Duelist',
         discord: m.discord||''
       }, {onConflict:'id'});
     }
@@ -1085,13 +1175,13 @@ async function loadFromSupabase() {
     const approved = (members||[]).filter(m=>m.status==='approved').map(m=>({
       id: m.id, user: m.user_name, pass: m.pass_hash,
       charName: m.char_name, playerId: m.player_id,
-      status: m.status, cls: m.cls||'DPS', discord: m.discord||'',
+      status: m.status, cls: m.cls||'Duelist', discord: m.discord||'',
       clan: m.clan||'', role: m.role||'member', modCp: m.mod_cp||'', cp: m.cp||''
     }));
     const pending = (members||[]).filter(m=>m.status==='pending').map(m=>({
       id: m.id, user: m.user_name, pass: m.pass_hash,
       charName: m.char_name, playerId: m.player_id,
-      status: m.status, cls: m.cls||'DPS', discord: m.discord||'', createdAt: m.created_at,
+      status: m.status, cls: m.cls||'Duelist', discord: m.discord||'', createdAt: m.created_at,
       clan: m.clan||'', role: m.role||'member', modCp: m.mod_cp||'', cp: m.cp||''
     }));
     state.members = approved;
@@ -1193,18 +1283,28 @@ function showLoadingScreen(show) {
 /* ══════════════════════════════════
    AUTH
 ══════════════════════════════════ */
-function doLogin() {
+async function doLogin() {
   const user = document.getElementById('login-user').value.trim();
   const pass = document.getElementById('login-pass').value;
   const err  = document.getElementById('login-error');
 
-  // Admin login
+  // Admin login — agora via Supabase Auth (e-mail + senha verificados no servidor)
   if(loginMode==='admin') {
-    if(user===ADMIN_CRED.user && pass===ADMIN_CRED.pass) {
-      enterApp({name:user, role:'admin', displayName:'Admin'});
-    } else {
-      err.textContent='✕ Usuário ou senha de admin incorretos.';
+    if(!sb) { err.textContent='✕ Supabase não configurado — login de admin indisponível.'; return; }
+    err.textContent = '';
+    const { data, error } = await sb.auth.signInWithPassword({ email: user, password: pass });
+    if(error || !data?.user) {
+      err.textContent = '✕ E-mail ou senha de admin incorretos.';
+      return;
     }
+    // Confirma que este e-mail está autorizado como admin (tabela "admins")
+    const { data: adminRow } = await sb.from(ADMIN_TABLE).select('email').eq('email', data.user.email).maybeSingle();
+    if(!adminRow) {
+      await sb.auth.signOut();
+      err.textContent = '✕ Esta conta não tem permissão de administrador.';
+      return;
+    }
+    enterApp({name:data.user.email, role:'admin', displayName:'Admin'});
     return;
   }
 
@@ -1240,8 +1340,10 @@ function enterApp(user) {
 }
 
 function doLogout() {
+  const wasAdmin = currentUser?.role==='admin';
   currentUser = null;
   try { sessionStorage.removeItem('mkill_session'); } catch(e){}
+  if(wasAdmin && sb) { sb.auth.signOut().catch(()=>{}); }
   Object.values(timerIntervals).forEach(clearInterval);
   timerIntervals = {};
   if(bossAlertInterval) { clearInterval(bossAlertInterval); bossAlertInterval=null; }
@@ -1337,7 +1439,9 @@ function renderStats() {
 ══════════════════════════════════ */
 function renderRanking() {
   const q   = (document.getElementById('search-player')?.value||'').toLowerCase();
-  const cl  = document.getElementById('filter-class')?.value||'';
+  const clSel = document.getElementById('filter-class');
+  if(clSel && clSel.options.length<2) clSel.innerHTML = '<option value="">Todas as Classes</option>' + classSelectOptions();
+  const cl  = clSel?.value||'';
   const cpf = document.getElementById('filter-cp')?.value||'';
   // Popula o filtro de CP dinamicamente
   const cpSel = document.getElementById('filter-cp');
@@ -2029,6 +2133,9 @@ function renderAdmin() {
   const adminOnly = isAdmin();
   document.querySelectorAll('[data-admin-only]').forEach(el=>{ el.style.display = adminOnly ? '' : 'none'; });
 
+  const aClassSel = document.getElementById('a-class');
+  if(aClassSel && !aClassSel.options.length) aClassSel.innerHTML = classSelectOptions();
+
   // scope helper for moderator
   const scope = isModerator() ? modCp() : null;
   const visiblePlayers = scope
@@ -2291,7 +2398,7 @@ function addPlayer() {
     if(!user) { showToast('Preencha o usuário de login!'); return; }
     if(user.length<3) { showToast('Usuário precisa ter ao menos 3 caracteres!'); return; }
     if(!pass || pass.length<4) { showToast('Senha precisa ter ao menos 4 caracteres!'); return; }
-    if(user.toLowerCase()===ADMIN_CRED.user.toLowerCase()) { showToast('Nome de usuário indisponível!'); return; }
+    if(user.toLowerCase()==='admin') { showToast('Nome de usuário indisponível!'); return; }
     const allAccounts = [...(state.members||[]), ...(state.pendingMembers||[])];
     if(allAccounts.find(m=>m.user.toLowerCase()===user.toLowerCase())) { showToast('Este usuário já existe!'); return; }
   }
@@ -2416,6 +2523,8 @@ function showRegister() {
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('register-screen').style.display = 'flex';
   document.getElementById('reg-error').textContent = '';
+  const regClassSel = document.getElementById('reg-class');
+  if(regClassSel && !regClassSel.options.length) regClassSel.innerHTML = classSelectOptions();
   // Popular dropdown de CPs
   const cpSel = document.getElementById('reg-cp');
   if(cpSel) {
@@ -2442,6 +2551,14 @@ function setLoginTab(mode) {
   document.getElementById('login-error').textContent = '';
   document.getElementById('login-user').value = '';
   document.getElementById('login-pass').value = '';
+  const userInput = document.getElementById('login-user');
+  if(mode==='admin') {
+    userInput.type = 'email';
+    userInput.placeholder = 'E-mail do admin';
+  } else {
+    userInput.type = 'text';
+    userInput.placeholder = 'Seu usuário';
+  }
   // show/hide register link only for member tab
   const rl = document.getElementById('register-link-wrap');
   if(rl) rl.style.display = mode==='member' ? '' : 'none';
@@ -2465,7 +2582,7 @@ function doRegister() {
   if(pass!==pass2) { err.textContent='✕ As senhas não coincidem.'; return; }
 
   // check duplicate
-  if(user.toLowerCase()===ADMIN_CRED.user.toLowerCase()) { err.textContent='✕ Nome de usuário indisponível.'; return; }
+  if(user.toLowerCase()==='admin') { err.textContent='✕ Nome de usuário indisponível.'; return; }
   const allMembers = [...(state.members||[]), ...(state.pendingMembers||[])];
   if(allMembers.find(m=>m.user.toLowerCase()===user.toLowerCase())) { err.textContent='✕ Este usuário já existe.'; return; }
   if(allMembers.find(m=>m.charName.toLowerCase()===charName.toLowerCase())) { err.textContent='✕ Este nome de personagem já está cadastrado.'; return; }
@@ -3111,17 +3228,26 @@ function resetAllData() {
    INIT
 ══════════════════════════════════ */
 /* ── INIT: carrega do Supabase e inicia ── */
-loadFromSupabase().then(()=>{
+loadFromSupabase().then(async ()=>{
   renderStats();
   renderRanking();
   // Restaurar sessão se o usuário recarregou a página
   try {
+    // Admin: só reentra se o Supabase Auth ainda tiver uma sessão válida
+    // (a sessão fica no storage seguro do próprio SDK do Supabase, não em texto puro nosso).
+    if(sb) {
+      const { data: { session } } = await sb.auth.getSession();
+      if(session?.user?.email) {
+        const { data: adminRow } = await sb.from(ADMIN_TABLE).select('email').eq('email', session.user.email).maybeSingle();
+        if(adminRow) { enterApp({name:session.user.email, role:'admin', displayName:'Admin'}); return; }
+      }
+    }
     const saved = sessionStorage.getItem('mkill_session');
     if(saved) {
       const user = JSON.parse(saved);
-      // Revalidar: admin sempre ok; membro precisa existir ainda
       if(user.role === 'admin') {
-        enterApp(user);
+        // sessão antiga de admin sem Supabase Auth válida — descarta
+        sessionStorage.removeItem('mkill_session');
       } else {
         const acc = (state.members||[]).find(m=>m.id===user.memberId);
         if(acc && acc.status==='approved') {
