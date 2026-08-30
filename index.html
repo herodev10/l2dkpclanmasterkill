@@ -702,36 +702,52 @@ document.addEventListener('keydown', e => {
 ══════════════════════════════════ */
 /* ══════════════════════════════════
    CLASSES COMPLETAS DE LINEAGE II
-   Todas as 3ªs ocupações (classes finais), organizadas por raça.
+   Todas as 31 classes de 3ª ocupação (Interlude), organizadas por raça.
+   Inclui as classes de adaga de cada raça: Adventurer (Humano),
+   Wind Rider (Elfo), Ghost Hunter (Elfo Negro) e Fortune Seeker (Anão).
    O valor mapeia para uma das 9 cores de badge já existentes
    (tank/healer/dps/mage/support/overlord/archer/warlord/melee).
 ══════════════════════════════════ */
 const CLASS_GROUPS = {
-  'Humano':      ['Duelist','Dreadnought','Warsmith','Bishop','Cardinal','Hierophant','Archmage','Soultaker','Arcana Lord'],
-  'Elfo':        ["Eva's Templar",'Sword Muse','Wind Rider',"Eva's Saint",'Mystic Muse','Elemental Master'],
-  'Elfo Negro':  ['Shillien Templar','Ghost Hunter','Spectral Dancer','Shillien Saint','Storm Screamer','Spectral Master'],
-  'Orc':         ['Titan','Grand Khavatari','Dominator','Doomcryer'],
-  'Anão':        ['Fortune Seeker','Maestro'],
+  'Humano': [
+    'Dreadnought','Duelist','Phoenix Knight','Hell Knight','Adventurer','Sagittarius',
+    'Cardinal','Hierophant','Archmage','Soultaker','Arcana Lord'
+  ],
+  'Elfo': [
+    "Eva's Templar",'Sword Muse','Wind Rider','Moonlight Sentinel',
+    "Eva's Saint",'Mystic Muse','Elemental Master'
+  ],
+  'Elfo Negro': [
+    'Shillien Templar','Spectral Dancer','Ghost Hunter','Ghost Sentinel',
+    'Shillien Saint','Storm Screamer','Spectral Master'
+  ],
+  'Orc': ['Titan','Grand Khavatari','Dominator','Doomcryer'],
+  'Anão': ['Fortune Seeker','Maestro'],
 };
 const CLASSES = {
-  'Duelist':'melee','Dreadnought':'warlord','Warsmith':'support',
-  'Bishop':'healer','Cardinal':'healer','Hierophant':'healer',
-  'Archmage':'mage','Soultaker':'mage','Arcana Lord':'mage',
-  "Eva's Templar":'tank','Sword Muse':'support','Wind Rider':'archer',
+  // Humano
+  'Dreadnought':'warlord','Duelist':'melee','Phoenix Knight':'tank','Hell Knight':'tank',
+  'Adventurer':'dps','Sagittarius':'archer',
+  'Cardinal':'healer','Hierophant':'healer','Archmage':'mage','Soultaker':'mage','Arcana Lord':'mage',
+  // Elfo
+  "Eva's Templar":'tank','Sword Muse':'support','Wind Rider':'dps','Moonlight Sentinel':'archer',
   "Eva's Saint":'healer','Mystic Muse':'mage','Elemental Master':'mage',
-  'Shillien Templar':'tank','Ghost Hunter':'dps','Spectral Dancer':'support',
+  // Elfo Negro
+  'Shillien Templar':'tank','Spectral Dancer':'support','Ghost Hunter':'dps','Ghost Sentinel':'archer',
   'Shillien Saint':'healer','Storm Screamer':'mage','Spectral Master':'mage',
+  // Orc
   'Titan':'warlord','Grand Khavatari':'melee','Dominator':'overlord','Doomcryer':'support',
+  // Anão
   'Fortune Seeker':'dps','Maestro':'support',
 };
 const CLASS_EMOJI = {
-  'Duelist':'🤺','Dreadnought':'🪓','Warsmith':'🔨',
-  'Bishop':'✝️','Cardinal':'⛪','Hierophant':'📖',
-  'Archmage':'🔥','Soultaker':'💀','Arcana Lord':'🌀',
-  "Eva's Templar":'🛡️','Sword Muse':'🎻','Wind Rider':'🏹',
+  'Dreadnought':'🪓','Duelist':'🤺','Phoenix Knight':'🦅','Hell Knight':'😈',
+  'Adventurer':'🗺️','Sagittarius':'🎯',
+  'Cardinal':'⛪','Hierophant':'📖','Archmage':'🔥','Soultaker':'💀','Arcana Lord':'🌀',
+  "Eva's Templar":'🛡️','Sword Muse':'🎻','Wind Rider':'🍃','Moonlight Sentinel':'🌙',
   "Eva's Saint":'✨','Mystic Muse':'🔮','Elemental Master':'🌪️',
-  'Shillien Templar':'🖤','Ghost Hunter':'👻','Spectral Dancer':'💃',
-  'Shillien Saint':'🌑','Storm Screamer':'⚡','Spectral Master':'🌫️',
+  'Shillien Templar':'🖤','Spectral Dancer':'💃','Ghost Hunter':'👻','Ghost Sentinel':'🌫️',
+  'Shillien Saint':'🌑','Storm Screamer':'⚡','Spectral Master':'🕸️',
   'Titan':'💪','Grand Khavatari':'👊','Dominator':'👑','Doomcryer':'📯',
   'Fortune Seeker':'🎲','Maestro':'⚒️',
 };
