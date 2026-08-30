@@ -1377,6 +1377,12 @@ function doLogout() {
 /* ══════════════════════════════════
    HELPERS
 ══════════════════════════════════ */
+/* Nome a usar no histórico/ações — nunca o e-mail de login do admin */
+function actorName() {
+  if(!currentUser) return 'Sistema';
+  if(currentUser.role === 'admin') return 'Admin';
+  return currentUser.displayName || currentUser.charName || currentUser.name || 'Membro';
+}
 function showToast(msg) {
   const t=document.getElementById('toast');
   t.textContent=msg; t.classList.add('show');
@@ -1406,7 +1412,7 @@ function gradeBadge(g) {
   return `<span class="grade-badge grade-${g}">${l[g]||g}</span>`;
 }
 function addHistory(type, playerId, text, points, byWho) {
-  state.history.unshift({id:state.nextId++,type,player:playerId,text,points,by:byWho||currentUser?.name||'Sistema',datetime:nowISO()});
+  state.history.unshift({id:state.nextId++,type,player:playerId,text,points,by:byWho||actorName(),datetime:nowISO()});
 }
 function isAdmin() { return currentUser?.role==='admin'; }
 function isModerator() { return currentUser?.role==='moderator'; }
@@ -2424,7 +2430,7 @@ function addPlayer() {
   // Criar personagem no ranking
   const newId = state.nextId++;
   state.players.push({id:newId, name, cls, dkp, spent:0, raids:0, cp});
-  if(dkp>0) addHistory('earn', newId, `Cadastrado com ${dkp} DKP iniciais`, dkp, currentUser.name);
+  if(dkp>0) addHistory('earn', newId, `Cadastrado com ${dkp} DKP iniciais`, dkp, actorName());
 
   // Criar conta de login se preenchido
   if(user && pass) {
@@ -2470,7 +2476,7 @@ function registerRaid() {
     if(!p) return;
     if(!canManagePlayer(p)) return; // dupla checagem
     p.dkp+=dkp; p.raids++;
-    addHistory('earn',id,`Raid ${boss} — presença confirmada`,dkp,currentUser.name);
+    addHistory('earn',id,`Raid ${boss} — presença confirmada`,dkp,actorName());
   });
   saveState(); renderAdmin(); renderStats();
   showToast(`☠ Raid ${boss}! +${dkp} DKP para ${participants.length} membros${scope?' do CP '+scope:''}.`);
@@ -2514,7 +2520,7 @@ function openAdjust(pid) {
   const n = parseInt(val);
   if(isNaN(n)) { showToast('Valor inválido!'); return; }
   p.dkp = Math.max(0, p.dkp+n);
-  addHistory(n>0?'earn':'spend', pid, `Ajuste manual de DKP`, n, currentUser.name);
+  addHistory(n>0?'earn':'spend', pid, `Ajuste manual de DKP`, n, actorName());
   saveState(); renderStats(); renderRanking();
   showToast(`DKP de ${p.name}: ${n>0?'+':''}${n}`);
 }
@@ -2660,7 +2666,7 @@ function approveMember(id) {
     if(sb) sb.from('players').insert({id:newPlayerId, name:m.charName, cls:m.cls, dkp:0, spent:0, raids:0, cp:m.cp||null}).then(()=>{}).catch(()=>{});
     showToast(`✔ ${m.charName} aprovado e adicionado ao ranking!`);
   }
-  addHistory('earn', m.playerId, `Conta aprovada pelo Admin`, 0, currentUser.name);
+  addHistory('earn', m.playerId, `Conta aprovada pelo Admin`, 0, actorName());
 
   saveState(); renderAdmin(); renderStats(); renderRanking();
 }
@@ -2946,17 +2952,23 @@ function renderAdminConfirmPanel(forceShow) {
   if(!el) return;
   if(!isAdmin()) { el.style.display='none'; return; }
 
-  const bossesWithResponses = (state.bosses||[]).filter(b=>(b.responses||[]).length>0);
+  // Só considera bosses com participações AINDA PENDENTES (sem DKP dado) —
+  // assim que o admin dá o DKP, o membro some desta lista.
+  const bossesWithResponses = (state.bosses||[]).filter(b=>(b.responses||[]).some(r=>!r.confirmed));
   if(!bossesWithResponses.length && !forceShow) { el.style.display='none'; return; }
 
-  const targetBoss = adminConfirmBossId
+  let targetBoss = adminConfirmBossId
     ? state.bosses.find(x=>x.id===adminConfirmBossId)
     : bossesWithResponses[0];
+  // Se o boss selecionado não tem mais pendentes, cai pro próximo que tiver
+  if(targetBoss && !(targetBoss.responses||[]).some(r=>!r.confirmed)) {
+    targetBoss = bossesWithResponses[0] || null;
+  }
 
   if(!targetBoss) { el.style.display='none'; return; }
 
   el.style.display='block';
-  const responses = targetBoss.responses||[];
+  const responses = (targetBoss.responses||[]).filter(r=>!r.confirmed);
 
   el.innerHTML = `<div style="background:var(--bg-card);border:1px solid var(--border-bright);border-radius:8px;padding:1.2rem">
     <div style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:var(--gold);margin-bottom:1rem">
@@ -2964,21 +2976,17 @@ function renderAdminConfirmPanel(forceShow) {
       ${targetBoss.code?`<span style="margin-left:12px;background:rgba(201,146,42,0.15);padding:2px 10px;border-radius:3px;border:1px solid rgba(201,146,42,0.4);letter-spacing:3px;font-size:12px">${targetBoss.code}</span>`:''}
     </div>
     ${responses.length===0
-      ? '<div style="color:var(--text-dim);font-size:13px;font-style:italic">Nenhum membro confirmou presença ainda.</div>'
+      ? '<div style="color:var(--text-dim);font-size:13px;font-style:italic">Nenhuma participação pendente — tudo confirmado!</div>'
       : responses.map(r=>`
         <div style="border:1px solid var(--border);border-radius:6px;padding:.8rem;margin-bottom:.6rem;background:var(--bg-hover)">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:${r.photo?'10px':'0'}">
             <span style="flex:1;font-family:'Cinzel',serif;font-size:13px;color:var(--gold-light);font-weight:600">${r.playerName}</span>
             <span style="font-size:11px;color:var(--text-muted)">${fmtDT(r.datetime)}</span>
-            <span style="font-size:11px;color:${r.confirmed?'var(--green-light)':'var(--text-muted)'}">
-              ${r.confirmed?'✔ DKP Concedido':'⌛ Pendente'}
-            </span>
-            ${!r.confirmed?`
-              <button class="action-btn" style="padding:4px 11px;font-size:9px;background:rgba(58,140,78,0.2);border-color:rgba(93,201,122,0.4);color:var(--green-light)"
-                onclick="adminConfirmMember(${targetBoss.id},'${r.playerName}',${r.playerId})">✔ Dar DKP</button>
-              <button class="action-btn danger" style="padding:4px 9px;font-size:9px"
-                onclick="adminRejectMemberBoss(${targetBoss.id},${r.playerId})">✕ Remover</button>
-            `:`<span style="font-family:'Cinzel',serif;font-size:9px;color:var(--green-light);padding:2px 8px;border:1px solid rgba(93,201,122,0.3);border-radius:3px">DKP ✔</span>`}
+            <span style="font-size:11px;color:var(--text-muted)">⌛ Pendente</span>
+            <button class="action-btn" style="padding:4px 11px;font-size:9px;background:rgba(58,140,78,0.2);border-color:rgba(93,201,122,0.4);color:var(--green-light)"
+              onclick="adminConfirmMember(${targetBoss.id},'${r.playerName}',${r.playerId})">✔ Dar DKP</button>
+            <button class="action-btn danger" style="padding:4px 9px;font-size:9px"
+              onclick="adminRejectMemberBoss(${targetBoss.id},${r.playerId})">✕ Remover</button>
           </div>
           ${r.photo?`<div style="margin-top:6px">
             <div style="font-size:10px;color:var(--text-muted);margin-bottom:4px;font-family:'Cinzel',serif;letter-spacing:1px">📷 PRINT DO MEMBRO:</div>
@@ -2987,7 +2995,7 @@ function renderAdminConfirmPanel(forceShow) {
         </div>`).join('')}
     ${bossesWithResponses.length>1?`<div style="margin-top:.8rem;display:flex;gap:6px;flex-wrap:wrap">
       <span style="font-size:11px;color:var(--text-muted);align-self:center">Outros bosses:</span>
-      ${bossesWithResponses.filter(b=>b.id!==targetBoss.id).map(b=>`<button class="action-btn" style="padding:3px 10px;font-size:9px" onclick="openAdminConfirm(${b.id})">${b.icon||'☠'} ${b.name} (${(b.responses||[]).length})</button>`).join('')}
+      ${bossesWithResponses.filter(b=>b.id!==targetBoss.id).map(b=>`<button class="action-btn" style="padding:3px 10px;font-size:9px" onclick="openAdminConfirm(${b.id})">${b.icon||'☠'} ${b.name} (${(b.responses||[]).filter(r=>!r.confirmed).length})</button>`).join('')}
     </div>`:''}
   </div>`;
 }
@@ -3082,6 +3090,12 @@ function adminRejectMemberBoss(bossId, playerId) {
   const b = state.bosses.find(x=>x.id===bossId); if(!b) return;
   if(!confirm('Remover participação deste membro?')) return;
   b.responses = (b.responses||[]).filter(r=>r.playerId!==playerId);
+  // Apaga direto no Supabase — sem isso a remoção não sobrevive a um F5/reload
+  // (o saveState() normal só faz upsert do que ainda está na lista, nunca deleta)
+  if(sb) {
+    sb.from('boss_responses').delete().eq('boss_id', bossId).eq('player_id', playerId)
+      .then(({error})=>{ if(error) console.warn('delete boss_response:', error.message); });
+  }
   saveState(); renderBosses(); renderAdminConfirmPanel(true);
   showToast('Participação removida.');
 }
