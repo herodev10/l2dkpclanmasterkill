@@ -372,7 +372,7 @@ td{padding:.75rem 1rem;vertical-align:middle;}
       <div class="section-title">Histórico de Leilões</div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Item</th><th>Grau</th><th>Vencedor</th><th>DKP</th><th>Boss</th><th>Data/Hora</th></tr></thead>
+          <thead><tr><th>Item</th><th>Grau</th><th>Vencedor</th><th>DKP Gasto</th><th>Boss</th><th>Data/Hora</th></tr></thead>
           <tbody id="leilao-history-tbody"></tbody>
         </table>
       </div>
@@ -397,13 +397,6 @@ td{padding:.75rem 1rem;vertical-align:middle;}
 
     <!-- HISTÓRICO -->
     <div id="tab-historico" class="tab-content">
-      <div class="section-title">🏆 Histórico de Leilões Ganhos</div>
-      <div class="table-wrap" style="margin-bottom:1.5rem">
-        <table>
-          <thead><tr><th>Item</th><th>Grau</th><th>Vencedor</th><th>DKP Gasto</th><th>Boss</th><th>Data & Hora</th></tr></thead>
-          <tbody id="hist-leilao-tbody"></tbody>
-        </table>
-      </div>
       <div class="section-title">📜 Histórico de DKP</div>
       <div class="top-controls">
         <select class="pill-select" id="hist-player-filter" onchange="renderHistorico()">
@@ -468,7 +461,7 @@ td{padding:.75rem 1rem;vertical-align:middle;}
       <div class="section-title" style="margin-top:2rem">⚔ Distribuir DKP de Raid</div>
       <div class="form-grid">
         <div class="form-group"><label>Boss Derrotado</label>
-          <select id="r-boss"><option>Baium</option><option>Antharas</option><option>Valakas</option><option>Queen Ant</option><option>Core</option><option>Orfen</option><option>Zaken</option><option>Sailren</option></select>
+          <select id="r-boss"><option>Baium</option><option>Antharas</option><option>Valakas</option><option>Queen Ant</option><option>Core</option><option>Orfen</option><option>Zaken</option><option>Sailren</option><option>Boss de Mapa</option></select>
         </div>
         <div class="form-group"><label>DKP por Participante</label><input id="r-dkp" type="number" value="10"/></div>
       </div>
@@ -483,13 +476,13 @@ td{padding:.75rem 1rem;vertical-align:middle;}
       <div class="form-grid">
         <div class="form-group"><label>Nome do Item</label><input id="ni-name" placeholder="Ex: Dark Crystal Robe"/></div>
         <div class="form-group"><label>Tipo</label>
-          <select id="ni-type"><option value="Armadura">Armadura</option><option value="Arma">Arma</option><option value="Joia">Joia</option><option value="Talismã">Talismã</option><option value="Acessório">Acessório</option></select>
+          <select id="ni-type"><option value="Armadura">Armadura</option><option value="Arma">Arma</option><option value="Joia">Joia</option><option value="Talismã">Talismã</option><option value="Acessório">Acessório</option><option value="Enchant">Enchant</option></select>
         </div>
         <div class="form-group"><label>Grau</label>
           <select id="ni-grade"><option value="S">⭐ Grau S</option><option value="A">🔶 Grau A</option><option value="B">🔷 Grau B</option><option value="C">⬜ Grau C</option></select>
         </div>
         <div class="form-group"><label>Boss de Origem</label>
-          <select id="ni-boss"><option>Baium</option><option>Antharas</option><option>Valakas</option><option>Queen Ant</option><option>Core</option><option>Orfen</option><option>Zaken</option><option>Sailren</option><option>Outro</option></select>
+          <select id="ni-boss"><option>Baium</option><option>Antharas</option><option>Valakas</option><option>Queen Ant</option><option>Core</option><option>Orfen</option><option>Zaken</option><option>Sailren</option><option>Boss de Mapa</option><option>Outro</option></select>
         </div>
         <div class="form-group"><label>Raridade</label>
           <select id="ni-rarity"><option value="legendary">🌟 Lendário</option><option value="epic">💜 Épico</option><option value="rare">🔵 Raro</option></select>
@@ -636,6 +629,28 @@ td{padding:.75rem 1rem;vertical-align:middle;}
   </div>
 </div>
 
+<!-- MODAL: Ajustar DKP do membro (Adicionar / Remover) -->
+<div class="modal-overlay" id="adjust-dkp-modal">
+  <div class="modal" style="max-width:380px">
+    <button class="modal-close" onclick="closeAdjustModal()">✕</button>
+    <div class="modal-title">⚖ Ajustar DKP</div>
+    <input type="hidden" id="adj-player-id"/>
+    <div style="text-align:center;margin-bottom:1rem">
+      <div style="font-family:'Cinzel',serif;font-size:15px;color:var(--gold-light)" id="adj-player-name"></div>
+      <div style="font-size:12px;color:var(--text-muted)">DKP atual: <span id="adj-player-current" style="color:var(--gold-light);font-weight:600"></span></div>
+    </div>
+    <div class="form-group" style="margin-bottom:.6rem">
+      <label>Quantidade de DKP</label>
+      <input id="adj-value-input" type="number" min="0" placeholder="Ex: 100"/>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:.8rem">
+      <button class="action-btn" style="flex:1;background:rgba(58,140,78,0.2);border-color:rgba(93,201,122,0.4);color:var(--green-light)" onclick="submitAdjustDkp(1)">➕ Adicionar</button>
+      <button class="action-btn danger" style="flex:1" onclick="submitAdjustDkp(-1)">➖ Remover</button>
+    </div>
+    <div style="font-size:11px;color:var(--text-dim);text-align:center">Escolha um valor positivo e clique em Adicionar ou Remover — não precisa digitar o sinal de menos.</div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <!-- MODAL: Participar do Boss (código + foto) -->
@@ -759,7 +774,7 @@ function classSelectOptions(selected) {
     ).join('')}</optgroup>`
   ).join('');
 }
-const ICON_MAP = {Arma:'⚔',Armadura:'🛡',Joia:'💍',Talismã:'🔮',Acessório:'📿'};
+const ICON_MAP = {Arma:'⚔',Armadura:'🛡',Joia:'💍',Talismã:'🔮',Acessório:'📿',Enchant:'✨'};
 const GRADE_ORDER = {S:0,A:1,B:2,C:3,'':4};
 
 /* ══════════════════════════════════
@@ -899,6 +914,12 @@ ALTER PUBLICATION supabase_realtime ADD TABLE bids;
 ALTER PUBLICATION supabase_realtime ADD TABLE auctions;
 ALTER PUBLICATION supabase_realtime ADD TABLE players;
 ALTER PUBLICATION supabase_realtime ADD TABLE items;
+-- ⚠ Rode também a SEÇÃO 5 do arquivo masterkill_dkp_schema.sql — ela adiciona
+-- members, bosses, boss_responses, clans, cps e dkp_history na publicação
+-- realtime. Sem isso, essas partes do site só atualizam com F5.
+-- ⚠ Rode também a SEÇÃO 8 desse mesmo arquivo — ela corrige a trigger que
+-- debita o DKP do vencedor do leilão (precisa ser SECURITY DEFINER, senão
+-- a política de admin bloqueia o débito quando quem finaliza é um membro comum).
 
 -- ═══════════════════════════════════
 -- ROW LEVEL SECURITY (necessário para Vercel/anon key)
@@ -1529,7 +1550,7 @@ function renderLeilao() {
         <td><strong>${l.item}</strong></td>
         <td>${gradeBadge(l.grade||'')}</td>
         <td style="color:var(--green-light);font-family:'Cinzel',serif;font-size:12px">${l.winner}${clsLabel}</td>
-        <td><span class="dkp-val">${l.dkp.toLocaleString()}</span></td>
+        <td><span class="dkp-val" style="color:var(--crimson-light)">-${l.dkp.toLocaleString()}</span></td>
         <td style="color:var(--crimson-light)">${l.boss||'—'}</td>
         <td style="color:var(--text-muted);font-size:12px">${fmtDT(l.datetime)}</td>
       </tr>`;
@@ -1660,10 +1681,11 @@ async function finalizeAuction(aId) {
         winnerId:w.playerId, dkp:w.value, boss:a.item.boss, datetime:nowISO()
       });
       addHistory('spend', p?.id||0, `Venceu leilão: ${a.item.name}`, -w.value, 'Sistema');
+      state.items = state.items.filter(x=>x.id!==a.item.id); // item sai do catálogo
       showToast(`🏆 ${w.player} venceu: ${a.item.name}! -${w.value} DKP`);
     }
     if(idx>=0) state.auctions.splice(idx,1);
-    saveStateLocal(); renderLeilao(); renderStats(); renderRanking();
+    saveStateLocal(); renderLeilao(); renderItems?.(); renderStats(); renderRanking();
     return;
   }
 
@@ -1690,6 +1712,15 @@ async function finalizeAuction(aId) {
     await sb.from('bids').delete().eq('auction_id', aId);
     await sb.from('auctions').delete().eq('id', aId);
 
+    // 3b) Se teve vencedor (algum lance), o item some do Catálogo — só depois de
+    // apagar o leilão, porque auctions.item_id tem ON DELETE RESTRICT e apagar
+    // o item antes disso quebraria a integridade do banco
+    const wonItemId = a?.item?.id;
+    if(wonItemId!=null && a?.bids?.length) {
+      await sb.from('items').delete().eq('id', wonItemId);
+      state.items = state.items.filter(x=>x.id!==wonItemId);
+    }
+
     // 4) Remove local imediatamente
     if(idx>=0) state.auctions.splice(idx,1);
 
@@ -1715,7 +1746,7 @@ async function finalizeAuction(aId) {
     }
 
     saveStateLocal();
-    renderLeilao(); renderStats(); renderRanking(); renderHistorico();
+    renderLeilao(); renderItems?.(); renderStats(); renderRanking(); renderHistorico();
 
     if(a && a.bids.length) {
       const w = a.bids[a.bids.length-1];
@@ -1942,30 +1973,6 @@ function removeItem(itemId) {
    HISTÓRICO
 ══════════════════════════════════ */
 function renderHistorico() {
-  // ── Histórico de leilões ganhos ──
-  const lhTbody = document.getElementById('hist-leilao-tbody');
-  if(lhTbody) {
-    if(state.leilaoHistory && state.leilaoHistory.length) {
-      lhTbody.innerHTML = state.leilaoHistory.map(l=>{
-        const winnerPlayer = l.winnerId ? state.players.find(x=>x.id===l.winnerId) : null;
-        const clsBadgeHtml = winnerPlayer ? clsBadge(winnerPlayer.cls) : '';
-        return `<tr>
-          <td><strong>${l.item}</strong></td>
-          <td>${gradeBadge(l.grade||'')}</td>
-          <td>
-            <span style="color:var(--green-light);font-family:'Cinzel',serif;font-size:12px">${l.winner}</span>
-            ${clsBadgeHtml ? `<br>${clsBadgeHtml}` : ''}
-          </td>
-          <td><span class="dkp-val">-${l.dkp.toLocaleString()}</span></td>
-          <td style="color:var(--crimson-light)">${l.boss||'—'}</td>
-          <td style="color:var(--text-muted);font-size:12px">${fmtDT(l.datetime)}</td>
-        </tr>`;
-      }).join('');
-    } else {
-      lhTbody.innerHTML = `<tr><td colspan="6" class="empty-state">Nenhum leilão encerrado ainda</td></tr>`;
-    }
-  }
-
   // ── Histórico de DKP (ganhos/gastos manuais) ──
   const pf   = document.getElementById('hist-player-filter');
   const pval = pf.value;
@@ -2515,13 +2522,30 @@ function startAuction() {
 function openAdjust(pid) {
   const p = state.players.find(x=>x.id===pid); if(!p) return;
   if(!canManagePlayer(p)) { showToast('⛔ Acesso restrito.'); return; }
-  const val = prompt(`Ajustar DKP de ${p.name}\nAtual: ${p.dkp} DKP\n\nDigite o valor (negativo para subtrair):`);
-  if(val===null) return;
-  const n = parseInt(val);
-  if(isNaN(n)) { showToast('Valor inválido!'); return; }
+  document.getElementById('adj-player-id').value = pid;
+  document.getElementById('adj-player-name').textContent = p.name;
+  document.getElementById('adj-player-current').textContent = `${p.dkp.toLocaleString()} DKP`;
+  document.getElementById('adj-value-input').value = '';
+  document.getElementById('adjust-dkp-modal').classList.add('open');
+}
+
+function closeAdjustModal() {
+  document.getElementById('adjust-dkp-modal').classList.remove('open');
+}
+
+/* sign: 1 = Adicionar, -1 = Remover. O admin sempre digita um valor positivo. */
+function submitAdjustDkp(sign) {
+  const pid = parseInt(document.getElementById('adj-player-id').value);
+  const p = state.players.find(x=>x.id===pid); if(!p) return;
+  if(!canManagePlayer(p)) { showToast('⛔ Acesso restrito.'); return; }
+  const raw = document.getElementById('adj-value-input').value;
+  const amount = Math.abs(parseInt(raw));
+  if(isNaN(amount) || amount<=0) { showToast('Digite um valor de DKP maior que zero!'); return; }
+  const n = sign * amount;
   p.dkp = Math.max(0, p.dkp+n);
   addHistory(n>0?'earn':'spend', pid, `Ajuste manual de DKP`, n, actorName());
   saveState(); renderStats(); renderRanking();
+  closeAdjustModal();
   showToast(`DKP de ${p.name}: ${n>0?'+':''}${n}`);
 }
 
