@@ -667,23 +667,6 @@ td{padding:.75rem 1rem;vertical-align:middle;}
       <div style="font-size:11px;color:var(--text-muted);margin-top:4px">Peça o código para o Admin antes do boss nascer</div>
     </div>
 
-    <div class="form-group" style="margin-bottom:1rem">
-      <label>Foto / Print do Boss</label>
-      <div id="photo-drop-zone" style="border:2px dashed var(--border);border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;transition:border-color .2s;position:relative"
-        onclick="document.getElementById('part-photo-input').click()"
-        ondragover="event.preventDefault();this.style.borderColor='var(--gold)'"
-        ondragleave="this.style.borderColor='var(--border)'"
-        ondrop="handlePhotoDrop(event)">
-        <input type="file" id="part-photo-input" accept="image/*" style="display:none" onchange="handlePhotoSelect(event)"/>
-        <div id="photo-preview-wrap">
-          <div style="font-size:2rem;margin-bottom:.4rem">📷</div>
-          <div style="font-family:'Cinzel',serif;font-size:11px;color:var(--text-muted)">Clique ou arraste a foto/print aqui</div>
-          <div style="font-size:11px;color:var(--text-dim);margin-top:3px">JPG, PNG — máx 3MB</div>
-        </div>
-        <img id="photo-preview-img" style="display:none;max-width:100%;max-height:180px;border-radius:6px;margin-top:.5rem"/>
-      </div>
-    </div>
-
     <button class="action-btn" onclick="submitParticipation()" style="width:100%;background:rgba(58,140,78,0.2);border-color:rgba(93,201,122,0.4);color:var(--green-light)">
       ✔ Confirmar Participação
     </button>
@@ -1044,95 +1027,113 @@ function saveStateLocal() {
 }
 
 /* ─── Salvar no Supabase (chamado após cada mutação) ─── */
+/* Guarda um "retrato" (snapshot) da última versão salva de cada coisa,
+   pra só mandar pro Supabase o que realmente mudou. Isso é o que evita
+   o gasto de Egress: antes, TODA ação (até uma simples confirmação de
+   boss) reenviava clãs, CPs, todos os jogadores, todos os itens, todos
+   os membros e todos os bosses de novo — e como essas tabelas estão em
+   tempo real, cada reenvio (mesmo sem mudar nada) virava tráfego de
+   Realtime Egress para todo mundo conectado. */
+let _savedSnap = {};
+function _changed(key, data) {
+  const json = JSON.stringify(data);
+  if(_savedSnap[key] === json) return false;
+  _savedSnap[key] = json;
+  return true;
+}
+
 async function saveState() {
   saveStateLocal(); // backup imediato
 
   if(!SUPABASE_CONFIGURED || !sb) return; // sem Supabase configurado, só salva local
 
   try {
-    // Upsert clans
-    if((state.clans||[]).length) {
+    // Upsert clans (só se mudou)
+    if((state.clans||[]).length && _changed('clans', state.clans)) {
       await sb.from('clans').upsert(state.clans.map(c=>({name:c.name})), {onConflict:'name'});
     }
-    // Upsert cps
-    if((state.cps||[]).length) {
+    // Upsert cps (só se mudou)
+    if((state.cps||[]).length && _changed('cps', state.cps)) {
       await sb.from('cps').upsert(state.cps.map(c=>({name:c.name, clan:c.clan||null})), {onConflict:'name'});
     }
 
-    // Upsert todos os players
-    if(state.players.length) {
-      const players = state.players.map(p=>({
-        id: p.id, name: p.name, cls: p.cls,
-        dkp: p.dkp, spent: p.spent, raids: p.raids,
-        cp: p.cp||null
-      }));
-      await sb.from('players').upsert(players, {onConflict:'id'});
-    }
-
-    // Upsert todos os items
-    if(state.items.length) {
-      const items = state.items.map(i=>({
-        id: i.id, name: i.name, type: i.type, boss: i.boss,
-        rarity: i.rarity, grade: i.grade||'', cost: i.cost, icon: i.icon||'💎',
-        in_auction: !!(state.auctions||[]).find(a=>a.item.id===i.id)
-      }));
-      await sb.from('items').upsert(items, {onConflict:'id'});
-    }
-
-    // Upsert members
-    const allMembers = [...(state.members||[]), ...(state.pendingMembers||[])];
-    for(const m of allMembers) {
-      await sb.from('members').upsert({
-        id: m.id,
-        user_name: m.user,
-        pass_hash: m.pass,
-        char_name: m.charName,
-        player_id: m.playerId||null,
-        status: m.status||'pending',
-        clan: m.clan||null,
-        role: m.role||'member',
-        mod_cp: m.modCp||null,
-        cls: m.cls||'Duelist',
-        discord: m.discord||''
-      }, {onConflict:'id'});
-    }
-
-    // Upsert bosses
-    for(const b of (state.bosses||[])) {
-      const dt = b.datetime ? new Date(b.datetime) : null;
-      await sb.from('bosses').upsert({
-        id: b.id, name: b.name, type: b.type, icon: b.icon||'☠',
-        boss_date: dt ? dt.toISOString().split('T')[0] : null,
-        boss_time: dt ? dt.toTimeString().slice(0,5) : null,
-        dkp: b.dkp||0, note: b.note||'', code: b.code||''
-      }, {onConflict:'id'});
-
-      // Upsert boss responses
-      for(const r of (b.responses||[])) {
-        await sb.from('boss_responses').upsert({
-          boss_id: b.id,
-          player_id: r.playerId,
-          player_name: r.playerName||'',
-          photo_url: r.photo||null,
-          confirmed: r.confirmed||false,
-          confirmed_at: r.confirmedAt||null
-        }, {onConflict:'boss_id,player_id'});
+    // Upsert players que mudaram (compara jogador por jogador, não em bloco,
+    // pra não reenviar quem 500 outros jogadores que nem mexeram)
+    for(const p of state.players) {
+      const snapKey = 'player:'+p.id;
+      const payload = {id:p.id, name:p.name, cls:p.cls, dkp:p.dkp, spent:p.spent, raids:p.raids, cp:p.cp||null};
+      if(_changed(snapKey, payload)) {
+        await sb.from('players').upsert(payload, {onConflict:'id'});
       }
     }
 
-    // Upsert auctions
-    for(const a of (state.auctions||[])) {
-      await sb.from('auctions').upsert({
-        id: a.id,
-        item_id: a.item.id,
-        min_bid: a.minBid||0,
-        ends_at: new Date(a.endTime).toISOString(),
-        closed: false,
-        winner_id: null,
-        winner_name: '',
-        final_bid: 0
-      }, {onConflict:'id'});
+    // Upsert items que mudaram
+    for(const i of state.items) {
+      const snapKey = 'item:'+i.id;
+      const payload = {
+        id:i.id, name:i.name, type:i.type, boss:i.boss, rarity:i.rarity,
+        grade:i.grade||'', cost:i.cost, icon:i.icon||'💎',
+        in_auction: !!(state.auctions||[]).find(a=>a.item.id===i.id)
+      };
+      if(_changed(snapKey, payload)) {
+        await sb.from('items').upsert(payload, {onConflict:'id'});
+      }
+    }
 
+    // Upsert members que mudaram
+    const allMembers = [...(state.members||[]), ...(state.pendingMembers||[])];
+    for(const m of allMembers) {
+      const snapKey = 'member:'+m.id;
+      const payload = {
+        id: m.id, user_name: m.user, pass_hash: m.pass, char_name: m.charName,
+        player_id: m.playerId||null, status: m.status||'pending', clan: m.clan||null,
+        role: m.role||'member', mod_cp: m.modCp||null, cls: m.cls||'Duelist', discord: m.discord||''
+      };
+      if(_changed(snapKey, payload)) {
+        await sb.from('members').upsert(payload, {onConflict:'id'});
+      }
+    }
+
+    // Upsert bosses e respostas que mudaram
+    // IMPORTANTE: b.datetime é "YYYY-MM-DDTHH:MM" em horário LOCAL (sem timezone).
+    // Antes isso passava por new Date(...).toISOString(), que converte pra UTC —
+    // e como o Brasil é UTC-3, qualquer boss marcado depois das 21h virava o dia
+    // seguinte no banco (a "data mudando sozinha"). Agora só separamos a string,
+    // sem nenhuma conversão de fuso horário.
+    for(const b of (state.bosses||[])) {
+      const [bDate, bTime] = (b.datetime||'').split('T');
+      const bossPayload = {
+        id: b.id, name: b.name, type: b.type, icon: b.icon||'☠',
+        boss_date: bDate||null, boss_time: bTime||null,
+        dkp: b.dkp||0, note: b.note||'', code: b.code||''
+      };
+      if(_changed('boss:'+b.id, bossPayload)) {
+        await sb.from('bosses').upsert(bossPayload, {onConflict:'id'});
+      }
+
+      // Upsert boss responses que mudaram
+      for(const r of (b.responses||[])) {
+        const snapKey = `bossresp:${b.id}:${r.playerId}`;
+        const payload = {
+          boss_id: b.id, player_id: r.playerId, player_name: r.playerName||'',
+          photo_url: r.photo||null, confirmed: r.confirmed||false, confirmed_at: r.confirmedAt||null
+        };
+        if(_changed(snapKey, payload)) {
+          await sb.from('boss_responses').upsert(payload, {onConflict:'boss_id,player_id'});
+        }
+      }
+    }
+
+    // Upsert auctions que mudaram
+    for(const a of (state.auctions||[])) {
+      const payload = {
+        id: a.id, item_id: a.item.id, min_bid: a.minBid||0,
+        ends_at: new Date(a.endTime).toISOString(),
+        closed: false, winner_id: null, winner_name: '', final_bid: 0
+      };
+      if(_changed('auction:'+a.id, payload)) {
+        await sb.from('auctions').upsert(payload, {onConflict:'id'});
+      }
       // OBS: bids são salvos diretamente em submitBid() para evitar
       // colisões de PK entre clientes. Não fazer upsert em massa aqui.
     }
@@ -1297,12 +1298,60 @@ async function loadFromSupabase() {
     state.nextId = allIds.length ? Math.max(...allIds) + 1 : 30;
 
     saveStateLocal();
+    primeSaveSnapshots(); // evita reenviar tudo de novo na primeira ação
     setupRealtime(); // inicia escuta em tempo real de lances
   } catch(err) {
     console.warn('Supabase load failed, using localStorage fallback:', err.message);
     state = loadStateLocal();
   }
   showLoadingScreen(false);
+}
+
+/* Preenche o "retrato" de comparação com os dados recém-carregados do banco,
+   pra saveState() não achar que tudo "mudou" (e reenviar tudo) logo na
+   primeira ação depois de abrir o site. */
+function primeSaveSnapshots() {
+  _savedSnap = {};
+  if((state.clans||[]).length) _savedSnap['clans'] = JSON.stringify(state.clans);
+  if((state.cps||[]).length)   _savedSnap['cps']   = JSON.stringify(state.cps);
+  for(const p of state.players||[]) {
+    _savedSnap['player:'+p.id] = JSON.stringify({id:p.id, name:p.name, cls:p.cls, dkp:p.dkp, spent:p.spent, raids:p.raids, cp:p.cp||null});
+  }
+  for(const i of state.items||[]) {
+    _savedSnap['item:'+i.id] = JSON.stringify({
+      id:i.id, name:i.name, type:i.type, boss:i.boss, rarity:i.rarity,
+      grade:i.grade||'', cost:i.cost, icon:i.icon||'💎',
+      in_auction: !!(state.auctions||[]).find(a=>a.item.id===i.id)
+    });
+  }
+  for(const m of [...(state.members||[]), ...(state.pendingMembers||[])]) {
+    _savedSnap['member:'+m.id] = JSON.stringify({
+      id: m.id, user_name: m.user, pass_hash: m.pass, char_name: m.charName,
+      player_id: m.playerId||null, status: m.status||'pending', clan: m.clan||null,
+      role: m.role||'member', mod_cp: m.modCp||null, cls: m.cls||'Duelist', discord: m.discord||''
+    });
+  }
+  for(const b of state.bosses||[]) {
+    const [bDate, bTime] = (b.datetime||'').split('T');
+    _savedSnap['boss:'+b.id] = JSON.stringify({
+      id: b.id, name: b.name, type: b.type, icon: b.icon||'☠',
+      boss_date: bDate||null, boss_time: bTime||null,
+      dkp: b.dkp||0, note: b.note||'', code: b.code||''
+    });
+    for(const r of b.responses||[]) {
+      _savedSnap[`bossresp:${b.id}:${r.playerId}`] = JSON.stringify({
+        boss_id: b.id, player_id: r.playerId, player_name: r.playerName||'',
+        photo_url: r.photo||null, confirmed: r.confirmed||false, confirmed_at: r.confirmedAt||null
+      });
+    }
+  }
+  for(const a of state.auctions||[]) {
+    _savedSnap['auction:'+a.id] = JSON.stringify({
+      id: a.id, item_id: a.item.id, min_bid: a.minBid||0,
+      ends_at: new Date(a.endTime).toISOString(),
+      closed: false, winner_id: null, winner_name: '', final_bid: 0
+    });
+  }
 }
 
 function showLoadingScreen(show) {
@@ -2085,7 +2134,7 @@ function renderBosses() {
       ${isAdmin()?`<div class="boss-actions" style="flex-wrap:wrap;gap:4px">
         <button class="action-btn" style="padding:4px 9px;font-size:9px" onclick="openEditBoss(${b.id})">✏ Editar</button>
         <button class="action-btn" style="padding:4px 9px;font-size:9px;background:rgba(201,146,42,0.15);border-color:rgba(201,146,42,0.5);color:var(--gold)" onclick="generateBossCode(${b.id})">🔑 ${b.code?'Novo Código':'Gerar Código'}</button>
-        <button class="action-btn" style="padding:4px 9px;font-size:9px;background:rgba(42,92,140,0.15);border-color:rgba(90,156,217,0.4);color:var(--blue-light)" onclick="openAdminConfirm(${b.id})">👥 Confirmar (${accepted.length})</button>
+        <button class="action-btn" style="padding:4px 9px;font-size:9px;background:rgba(42,92,140,0.15);border-color:rgba(90,156,217,0.4);color:var(--blue-light)" onclick="openAdminConfirm(${b.id})">👥 Confirmar (${accepted.length-confirmed.length})</button>
         <button class="action-btn danger" style="padding:4px 9px;font-size:9px" onclick="removeBoss(${b.id})">✕</button>
       </div>`:''}
     </div>`;
@@ -2131,9 +2180,9 @@ function openEditBoss(id) {
   document.getElementById('edit-boss-note').value = b.note||'';
   document.getElementById('edit-boss-dkp').value  = b.dkp||0;
   if(b.datetime) {
-    const dt = new Date(b.datetime);
-    document.getElementById('edit-boss-date').value = dt.toISOString().split('T')[0];
-    document.getElementById('edit-boss-time').value = dt.toTimeString().slice(0,5);
+    const [d, t] = b.datetime.split('T');
+    document.getElementById('edit-boss-date').value = d||'';
+    document.getElementById('edit-boss-time').value = t||'';
   } else {
     document.getElementById('edit-boss-date').value='';
     document.getElementById('edit-boss-time').value='';
@@ -2839,7 +2888,6 @@ function memberAcceptBossById(bossId) {
 }
 
 let participateBossId = null;
-let participatePhotoB64 = null;
 
 function openParticipateModal(bossId) {
   const b = state.bosses.find(x=>x.id===bossId); if(!b) return;
@@ -2852,62 +2900,11 @@ function openParticipateModal(bossId) {
     }
   }
   participateBossId  = bossId;
-  participatePhotoB64 = null;
   document.getElementById('part-boss-icon').textContent = b.icon||'☠';
   document.getElementById('part-boss-name').textContent = b.name;
   document.getElementById('part-boss-dkp').textContent  = b.dkp ? `⚔ Vale ${b.dkp} DKP` : '';
   document.getElementById('part-code-input').value = '';
-  document.getElementById('part-photo-input').value = '';
-  document.getElementById('photo-preview-img').style.display = 'none';
-  document.getElementById('photo-preview-wrap').style.display = '';
   document.getElementById('participate-modal').classList.add('open');
-}
-
-function handlePhotoSelect(event) {
-  const file = event.target.files[0];
-  if(file) loadPhotoFile(file);
-}
-function handlePhotoDrop(event) {
-  event.preventDefault();
-  document.getElementById('photo-drop-zone').style.borderColor = 'var(--border)';
-  const file = event.dataTransfer.files[0];
-  if(file && file.type.startsWith('image/')) loadPhotoFile(file);
-}
-function loadPhotoFile(file) {
-  if(file.size > 3*1024*1024) { showToast('Foto muito grande! Máx 3MB.'); return; }
-  const reader = new FileReader();
-  reader.onload = e => {
-    participatePhotoB64 = e.target.result;
-    document.getElementById('photo-preview-img').src = participatePhotoB64;
-    document.getElementById('photo-preview-img').style.display = 'block';
-    document.getElementById('photo-preview-wrap').style.display = 'none';
-  };
-  reader.readAsDataURL(file);
-}
-
-/* ── Comprime foto para no máximo ~200KB antes de salvar ── */
-function compressPhoto(base64, maxKB, callback) {
-  const img = new Image();
-  img.onload = () => {
-    const canvas = document.createElement('canvas');
-    let w = img.width, h = img.height;
-    const MAX = 1200;
-    if(w > MAX || h > MAX) {
-      if(w > h) { h = Math.round(h * MAX / w); w = MAX; }
-      else      { w = Math.round(w * MAX / h); h = MAX; }
-    }
-    canvas.width = w; canvas.height = h;
-    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-    let quality = 0.85;
-    let result  = canvas.toDataURL('image/jpeg', quality);
-    // Reduz qualidade até caber no limite
-    while(result.length > maxKB * 1024 && quality > 0.2) {
-      quality -= 0.1;
-      result = canvas.toDataURL('image/jpeg', quality);
-    }
-    callback(result);
-  };
-  img.src = base64;
 }
 
 function submitParticipation() {
@@ -2918,36 +2915,26 @@ function submitParticipation() {
   if(!bCode)  { showToast('Este boss não tem código gerado ainda. Contate o Admin.'); return; }
   if(!code)   { showToast('Digite o código de participação!'); return; }
   if(code !== bCode) { showToast('❌ Código incorreto!'); return; }
-  if(!participatePhotoB64) { showToast('Envie uma foto/print do boss!'); return; }
 
   const player = state.players.find(p=>p.id===currentUser.playerId);
   if(!b.responses) b.responses=[];
 
-  function _doSave(photoData) {
-    // Evitar dupla confirmação (caso o botão seja clicado duas vezes)
-    if((b.responses||[]).find(r=>r.playerId===currentUser.playerId)) {
-      showToast('Você já confirmou presença neste boss!');
-      document.getElementById('participate-modal').classList.remove('open');
-      return;
-    }
-    b.responses.push({
-      playerId:   currentUser.playerId,
-      playerName: player?.name||currentUser.displayName,
-      status:     'accepted',
-      confirmed:  false,
-      photo:      photoData,
-      datetime:   nowISO()
-    });
+  // Evitar dupla confirmação (caso o botão seja clicado duas vezes)
+  if((b.responses||[]).find(r=>r.playerId===currentUser.playerId)) {
+    showToast('Você já confirmou presença neste boss!');
     document.getElementById('participate-modal').classList.remove('open');
-    saveState(); renderBosses();
-    showToast(`✔ Participação enviada em ${b.name}! Aguarde o Admin confirmar.`);
+    return;
   }
-
-  if(participatePhotoB64) {
-    compressPhoto(participatePhotoB64, 200, _doSave);
-  } else {
-    _doSave(null);
-  }
+  b.responses.push({
+    playerId:   currentUser.playerId,
+    playerName: player?.name||currentUser.displayName,
+    status:     'accepted',
+    confirmed:  false,
+    datetime:   nowISO()
+  });
+  document.getElementById('participate-modal').classList.remove('open');
+  saveState(); renderBosses();
+  showToast(`✔ Participação enviada em ${b.name}! Aguarde o Admin confirmar.`);
 }
 
 /* ── Admin gera código do boss ── */
@@ -2962,10 +2949,7 @@ function generateBossCode(bossId) {
 }
 
 /* ── Admin confirmation panel ── */
-let adminConfirmBossId = null;
-
 function openAdminConfirm(bossId) {
-  adminConfirmBossId = bossId;
   renderAdminConfirmPanel(true);
   const el = document.getElementById('admin-boss-confirmations');
   if(el) el.scrollIntoView({behavior:'smooth'});
@@ -2976,52 +2960,40 @@ function renderAdminConfirmPanel(forceShow) {
   if(!el) return;
   if(!isAdmin()) { el.style.display='none'; return; }
 
-  // Só considera bosses com participações AINDA PENDENTES (sem DKP dado) —
-  // assim que o admin dá o DKP, o membro some desta lista.
+  // Mostra TODOS os bosses com participações ainda pendentes (sem DKP dado)
+  // de uma vez só — antes só mostrava um boss por vez com um seletor pra
+  // "trocar de boss", e por isso parecia que confirmações sumiam/não
+  // apareciam (elas só estavam escondidas atrás do seletor).
   const bossesWithResponses = (state.bosses||[]).filter(b=>(b.responses||[]).some(r=>!r.confirmed));
   if(!bossesWithResponses.length && !forceShow) { el.style.display='none'; return; }
-
-  let targetBoss = adminConfirmBossId
-    ? state.bosses.find(x=>x.id===adminConfirmBossId)
-    : bossesWithResponses[0];
-  // Se o boss selecionado não tem mais pendentes, cai pro próximo que tiver
-  if(targetBoss && !(targetBoss.responses||[]).some(r=>!r.confirmed)) {
-    targetBoss = bossesWithResponses[0] || null;
+  if(!bossesWithResponses.length) {
+    el.style.display='block';
+    el.innerHTML = `<div style="background:var(--bg-card);border:1px solid var(--border-bright);border-radius:8px;padding:1.2rem;text-align:center;color:var(--text-dim);font-style:italic">Nenhuma participação pendente — tudo confirmado!</div>`;
+    return;
   }
 
-  if(!targetBoss) { el.style.display='none'; return; }
-
   el.style.display='block';
-  const responses = (targetBoss.responses||[]).filter(r=>!r.confirmed);
-
-  el.innerHTML = `<div style="background:var(--bg-card);border:1px solid var(--border-bright);border-radius:8px;padding:1.2rem">
-    <div style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:var(--gold);margin-bottom:1rem">
-      👥 CONFIRMAR PRESENÇA — ${targetBoss.icon||'☠'} ${targetBoss.name} ${targetBoss.dkp?`· ${targetBoss.dkp} DKP`:''}
-      ${targetBoss.code?`<span style="margin-left:12px;background:rgba(201,146,42,0.15);padding:2px 10px;border-radius:3px;border:1px solid rgba(201,146,42,0.4);letter-spacing:3px;font-size:12px">${targetBoss.code}</span>`:''}
-    </div>
-    ${responses.length===0
-      ? '<div style="color:var(--text-dim);font-size:13px;font-style:italic">Nenhuma participação pendente — tudo confirmado!</div>'
-      : responses.map(r=>`
+  el.innerHTML = bossesWithResponses.map(b=>{
+    const responses = (b.responses||[]).filter(r=>!r.confirmed);
+    return `<div style="background:var(--bg-card);border:1px solid var(--border-bright);border-radius:8px;padding:1.2rem;margin-bottom:1rem">
+      <div style="font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:var(--gold);margin-bottom:1rem">
+        👥 CONFIRMAR PRESENÇA — ${b.icon||'☠'} ${b.name} ${b.dkp?`· ${b.dkp} DKP`:''}
+        ${b.code?`<span style="margin-left:12px;background:rgba(201,146,42,0.15);padding:2px 10px;border-radius:3px;border:1px solid rgba(201,146,42,0.4);letter-spacing:3px;font-size:12px">${b.code}</span>`:''}
+      </div>
+      ${responses.map(r=>`
         <div style="border:1px solid var(--border);border-radius:6px;padding:.8rem;margin-bottom:.6rem;background:var(--bg-hover)">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:${r.photo?'10px':'0'}">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
             <span style="flex:1;font-family:'Cinzel',serif;font-size:13px;color:var(--gold-light);font-weight:600">${r.playerName}</span>
             <span style="font-size:11px;color:var(--text-muted)">${fmtDT(r.datetime)}</span>
             <span style="font-size:11px;color:var(--text-muted)">⌛ Pendente</span>
             <button class="action-btn" style="padding:4px 11px;font-size:9px;background:rgba(58,140,78,0.2);border-color:rgba(93,201,122,0.4);color:var(--green-light)"
-              onclick="adminConfirmMember(${targetBoss.id},'${r.playerName}',${r.playerId})">✔ Dar DKP</button>
+              onclick="adminConfirmMember(${b.id},'${r.playerName}',${r.playerId})">✔ Dar DKP</button>
             <button class="action-btn danger" style="padding:4px 9px;font-size:9px"
-              onclick="adminRejectMemberBoss(${targetBoss.id},${r.playerId})">✕ Remover</button>
+              onclick="adminRejectMemberBoss(${b.id},${r.playerId})">✕ Remover</button>
           </div>
-          ${r.photo?`<div style="margin-top:6px">
-            <div style="font-size:10px;color:var(--text-muted);margin-bottom:4px;font-family:'Cinzel',serif;letter-spacing:1px">📷 PRINT DO MEMBRO:</div>
-            <img src="${r.photo}" style="max-width:100%;max-height:220px;border-radius:6px;border:1px solid var(--border);cursor:pointer" onclick="viewFullPhoto('${r.playerId}',${targetBoss.id})" title="Clique para ampliar"/>
-          </div>`:'<div style="font-size:11px;color:var(--text-dim);font-style:italic">Sem foto enviada</div>'}
         </div>`).join('')}
-    ${bossesWithResponses.length>1?`<div style="margin-top:.8rem;display:flex;gap:6px;flex-wrap:wrap">
-      <span style="font-size:11px;color:var(--text-muted);align-self:center">Outros bosses:</span>
-      ${bossesWithResponses.filter(b=>b.id!==targetBoss.id).map(b=>`<button class="action-btn" style="padding:3px 10px;font-size:9px" onclick="openAdminConfirm(${b.id})">${b.icon||'☠'} ${b.name} (${(b.responses||[]).filter(r=>!r.confirmed).length})</button>`).join('')}
-    </div>`:''}
-  </div>`;
+    </div>`;
+  }).join('');
 }
 
 function viewFullPhoto(playerId, bossId) {
@@ -3097,17 +3069,40 @@ CREATE POLICY IF NOT EXISTS "allow_all_auction_history" ON auction_history FOR A
 </body></html>`);
 }
 
-function adminConfirmMember(bossId, playerName, playerId) {
+async function adminConfirmMember(bossId, playerName, playerId) {
   const b = state.bosses.find(x=>x.id===bossId); if(!b) return;
   const r = (b.responses||[]).find(x=>x.playerId===playerId); if(!r) return;
   if(r.confirmed) { showToast('DKP já foi concedido!'); return; }
   const p = state.players.find(x=>x.id===playerId); if(!p) return;
+  const dkpAmount = b.dkp||0;
+
+  // Trava atômica direto no banco: só marca como confirmado se AINDA
+  // estiver pendente lá. Isso impede dar DKP em dobro (ex: clique duplo,
+  // ou dois admins/abas confirmando a mesma pessoa ao mesmo tempo) —
+  // antes a checagem só olhava o estado local, que podia estar
+  // desatualizado por uma fração de segundo.
+  if(sb) {
+    const { data, error } = await sb.from('boss_responses')
+      .update({ confirmed:true, confirmed_at: nowISO() })
+      .eq('boss_id', bossId).eq('player_id', playerId).eq('confirmed', false)
+      .select('player_id');
+    if(error) { showToast('Erro ao confirmar: '+error.message); return; }
+    if(!data || !data.length) {
+      // Já tinha sido confirmado (por outra aba/admin) — só sincroniza a tela
+      r.confirmed = true;
+      renderBosses(); renderAdminConfirmPanel(true);
+      showToast('Este membro já tinha recebido o DKP.');
+      return;
+    }
+  }
+
   r.confirmed   = true;
   r.confirmedAt = nowISO();
-  p.dkp += b.dkp||0;
-  addHistory('earn', playerId, `Presença confirmada: ${b.name} (${b.icon||'☠'})`, b.dkp||0, 'Admin');
+  p.dkp   += dkpAmount;
+  p.raids  = (p.raids||0) + 1;
+  addHistory('earn', playerId, `Presença confirmada: ${b.name} (${b.icon||'☠'})`, dkpAmount, actorName());
   saveState(); renderBosses(); renderAdminConfirmPanel(true); renderStats(); renderRanking();
-  showToast(`✔ ${playerName} recebeu ${b.dkp||0} DKP por ${b.name}!`);
+  showToast(`✔ ${playerName} recebeu ${dkpAmount} DKP por ${b.name}!`);
 }
 
 function adminRejectMemberBoss(bossId, playerId) {
